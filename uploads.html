@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mga kopya — Requirements Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
+  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
+  <header class="topbar">
+    <a class="btn btn-nav" id="btn-back" href="chat.html">← Bumalik</a>
+    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
+    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  </header>
+  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
+  <nav class="sitenav" aria-label="Mga page">
+    <a href="index.html" data-page="index">Home</a>
+    <a href="chat.html" data-page="chat">Usap</a>
+    <a href="guide.html" data-page="guide">Gabay</a>
+    <a href="uploads.html" data-page="uploads">Mga kopya</a>
+    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
+    <a href="about.html" data-page="about">Tungkol</a>
+  </nav>
+
+  <main id="main" class="wrap">
+    <h1>Mga kopya ng documents</h1>
+    <p class="tagline">I-upload ang litrato ng requirement. Naka-save lang sa device mo — hindi isinusong sa internet.</p>
+    <p class="notice">Naka-save lang sa device mo.</p>
+    <div id="error-box" class="error" role="alert"></div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progress-label">Naka-backup: 0 sa 0</div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div id="check-list" class="card"></div>
+    <form id="upload-form" class="card">
+      <label for="req-select">Aling requirement ito?</label>
+      <select id="req-select"></select>
+      <label for="file-input" style="margin-top:0.8rem;">Pumili ng litrato</label>
+      <input type="file" id="file-input" accept="image/*">
+      <div id="preview" class="thumb-grid" hidden></div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="btn-save">I-save ang kopya</button>
+      </div>
+    </form>
+    <h2>Mga naka-save</h2>
+    <div id="saved" class="thumb-grid"></div>
+  </main>
+  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <script src="config.js"></script>
+  <script src="prompt.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("demo") === "nbi") RB.applyDemo("nbi");
+      if (params.get("demo") === "sabay") RB.applyDemo("sabay");
+      RB.initShell("uploads");
+      var select = document.getElementById("req-select");
+      var fileInput = document.getElementById("file-input");
+      var preview = document.getElementById("preview");
+      var saved = document.getElementById("saved");
+      var pending = null;
+
+      function fillSelect() {
+        var rows = RB.allRequirementRows();
+        select.innerHTML = "";
+        if (!rows.length) {
+          var o = document.createElement("option");
+          o.value = "";
+          o.textContent = "Magtanong muna para may listahan";
+          select.appendChild(o);
+          return;
+        }
+        rows.forEach(function (r) {
+          var o = document.createElement("option");
+          o.value = r.id;
+          o.textContent = r.item + (r.shared ? " (pang-dalawa ✓)" : "") + (RB.isBackedUp(r.id) ? " — meron na" : "");
+          select.appendChild(o);
+        });
+        var firstMissing = rows.find(function (r) { return !RB.isBackedUp(r.id); });
+        if (firstMissing) select.value = firstMissing.id;
+      }
+
+      function paintProgress() {
+        RB.renderProgress(document.getElementById("progress-fill"), document.getElementById("progress-label"));
+        var rows = RB.allRequirementRows();
+        var box = document.getElementById("check-list");
+        if (!rows.length) {
+          box.innerHTML = "<p>Wala pang listahan. <a href='index.html'>Magtanong sa Home</a>, halimbawa: NBI clearance.</p>";
+          return;
+        }
+        var html = "<ul class='checklist'>";
+        rows.forEach(function (r) {
+          var ok = RB.isBackedUp(r.id);
+          html += "<li class='" + (ok ? "" : "missing") + "'><span class='mark'>" + (ok ? "✅" : "⬜") + "</span><span>" + RB.escapeHtml(r.item);
+          if (r.shared) html += " <span class='shared-tag'>(pang-dalawa ✓)</span>";
+          html += "</span></li>";
+        });
+        html += "</ul>";
+        box.innerHTML = html;
+      }
+
+      function paintSaved() {
+        saved.innerHTML = "";
+        if (!RB.state.backups.length) {
+          saved.innerHTML = "<p class='muted'>Wala pang naka-save na litrato.</p>";
+          return;
+        }
+        RB.state.backups.forEach(function (b) {
+          var div = document.createElement("div");
+          div.className = "thumb";
+          div.innerHTML = (b.dataUrl ? "<img alt='' src='" + b.dataUrl + "'>" : "") +
+            "<p>" + RB.escapeHtml(b.label || b.fileName) + "</p>" +
+            "<button type='button' class='btn' data-del='" + RB.escapeHtml(b.id) + "'>Tanggalin</button>";
+          saved.appendChild(div);
+        });
+        saved.querySelectorAll("[data-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            RB.removeBackup(btn.getAttribute("data-del"));
+            fillSelect();
+            paintProgress();
+            paintSaved();
+          });
+        });
+      }
+
+      fileInput.addEventListener("change", function () {
+        var file = fileInput.files && fileInput.files[0];
+        pending = null;
+        preview.hidden = true;
+        preview.innerHTML = "";
+        if (!file) return;
+        if (!file.type || file.type.indexOf("image") !== 0) {
+          RB.showError("Hindi ito litrato. Pumili ng larawan ng document, halimbawa isang photo ng ID.");
+          fileInput.value = "";
+          return;
+        }
+        RB.clearError();
+        RB.readFileAsDataUrl(file).then(function (url) {
+          pending = { fileName: file.name, dataUrl: url };
+          preview.hidden = false;
+          preview.innerHTML = "<div class='thumb'><img alt='Preview' src='" + url + "'><p>" + RB.escapeHtml(file.name) + "</p></div>";
+        }).catch(function () {
+          RB.showError("Hindi ko nakuha ang litrato. Subukan mong piliin ulit ang file.");
+        });
+      });
+
+      document.getElementById("upload-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var reqId = select.value;
+        if (!reqId) {
+          RB.showError("Wala pang listahan. Magtanong muna, halimbawa: NBI clearance.");
+          return;
+        }
+        if (!pending) {
+          RB.showError("Walang litrato. Pumili muna ng larawan, tapos pindutin ulit ang I-save ang kopya.");
+          return;
+        }
+        var opt = select.options[select.selectedIndex];
+        RB.addBackup(reqId, pending.fileName, pending.dataUrl, opt ? opt.textContent : reqId);
+        pending = null;
+        fileInput.value = "";
+        preview.hidden = true;
+        preview.innerHTML = "";
+        RB.clearError();
+        fillSelect();
+        paintProgress();
+        paintSaved();
+      });
+
+      fillSelect();
+      paintProgress();
+      paintSaved();
+    })();
+  </script>
+</body>
+</html>

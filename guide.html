@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gabay — Requirements Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
+  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
+  <header class="topbar">
+    <a class="btn btn-nav" id="btn-back" href="chat.html">← Bumalik</a>
+    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
+    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  </header>
+  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
+  <nav class="sitenav" aria-label="Mga page">
+    <a href="index.html" data-page="index">Home</a>
+    <a href="chat.html" data-page="chat">Usap</a>
+    <a href="guide.html" data-page="guide">Gabay</a>
+    <a href="uploads.html" data-page="uploads">Mga kopya</a>
+    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
+    <a href="about.html" data-page="about">Tungkol</a>
+  </nav>
+
+  <main id="main" class="wrap">
+    <h1>Gabay na pwedeng i-print</h1>
+    <p class="tagline">Isang pahina: hakbang, requirements, bayad, payo, at official source.</p>
+    <div id="error-box" class="error" role="alert"></div>
+    <div id="empty" class="card" hidden>
+      <p>Wala pang gabay. Magtanong muna, halimbawa: paano kumuha ng NBI clearance.</p>
+      <a class="btn btn-primary" href="index.html">Magtanong sa Home</a>
+    </div>
+    <article id="guide-sheet" class="guide-sheet" hidden></article>
+    <div class="btn-row no-print" id="guide-actions" hidden>
+      <button type="button" class="btn btn-primary" id="btn-download">I-download ang gabay</button>
+      <button type="button" class="btn" id="btn-print">I-print ang gabay</button>
+    </div>
+  </main>
+  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <script src="config.js"></script>
+  <script src="prompt.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("demo") === "nbi") RB.applyDemo("nbi");
+      if (params.get("demo") === "sabay") RB.applyDemo("sabay");
+      RB.initShell("guide");
+      var sheet = document.getElementById("guide-sheet");
+      var empty = document.getElementById("empty");
+      var actions = document.getElementById("guide-actions");
+      var sections = RB.buildReplySections();
+      if (!sections.length) {
+        empty.hidden = false;
+        return;
+      }
+      actions.hidden = false;
+      sheet.hidden = false;
+      var sabay = RB.state.sabay && sections.length >= 2;
+      var usedShare = {};
+      var html = "<header><h2>Requirements Buddy</h2><p>Government info you can actually trust.</p>";
+      if (RB.state.location) html += "<p><strong>Lugar:</strong> " + RB.escapeHtml(RB.state.location) + "</p>";
+      html += "<p>Bayad at opisina: laging i-check sa official page.</p></header>";
+      sections.forEach(function (sec) {
+        html += "<h2>" + RB.escapeHtml(sec.label) + "</h2>";
+        html += "<p><strong>Uri:</strong> " + RB.escapeHtml(RB.kindLabel(sec.kind)) + " · <strong>Para sa:</strong> " + RB.escapeHtml(sec.purpose) + "</p>";
+        html += "<h3>Mga hakbang</h3><ol>";
+        (RB.STEPS[sec.tx] || []).forEach(function (s) { html += "<li>" + RB.escapeHtml(s) + "</li>"; });
+        html += "</ol><h3>Mga kailangan</h3><ul>";
+        sec.items.forEach(function (item) {
+          var share = sabay ? RB.shareIdForItem(item) : null;
+          var text = item;
+          if (share) {
+            if (usedShare[share]) return;
+            usedShare[share] = true;
+            text = item;
+            /* prefer shared label */
+            var rows = RB.allRequirementRows();
+            var row = rows.find(function (r) { return r.id === "share:" + share; });
+            if (row) text = row.item;
+          }
+          html += "<li>" + RB.escapeHtml(text);
+          if (share) html += " <span class='shared-tag'>(pang-dalawa ✓)</span>";
+          html += "</li>";
+        });
+        html += "</ul>";
+        html += "<p><strong>Bayad:</strong> " + RB.escapeHtml(sec.fee) + "</p>";
+        html += "<p><strong>Pinakamalapit na opisina:</strong> " + RB.escapeHtml(sec.office) + "</p>";
+        html += "<p><strong>Payo:</strong> " + RB.escapeHtml(RB.tipFor()) + "</p>";
+        html += "<p><strong>Source:</strong> <a href='" + RB.escapeHtml(sec.source) + "'>" + RB.escapeHtml(sec.sourceLabel) + "</a></p>";
+      });
+      sheet.innerHTML = html;
+      document.getElementById("btn-download").addEventListener("click", function () {
+        var name = "requirements-buddy-gabay.txt";
+        RB.downloadText(name, RB.buildGuideText());
+      });
+      document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tungkol — Requirements Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
+  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
+  <header class="topbar">
+    <a class="btn btn-nav" id="btn-back" href="index.html">← Bumalik</a>
+    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
+    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  </header>
+  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
+  <nav class="sitenav" aria-label="Mga page">
+    <a href="index.html" data-page="index">Home</a>
+    <a href="chat.html" data-page="chat">Usap</a>
+    <a href="guide.html" data-page="guide">Gabay</a>
+    <a href="uploads.html" data-page="uploads">Mga kopya</a>
+    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
+    <a href="about.html" data-page="about">Tungkol</a>
+  </nav>
+
+  <main id="main" class="wrap story">
+    <h1>Tungkol sa Requirements Buddy</h1>
+    <p class="tagline">Government info you can actually trust.</p>
+    <h2>Ang problema</h2>
+    <p>Maraming Pilipino ang naghahanap ng requirements sa Facebook groups at fixer posts. Doon, madalas magkakaiba ang fees, outdated ang listahan, at walang official source. Ang resulta: maling documents, sayang na pila, at pagkalito.</p>
+    <h2>Ang solusyon</h2>
+    <p>Requirements Buddy ay isang katulong sa Taglish para sa apat na transaksyon: Passport, NBI Clearance, National ID, at Voter Registration. Tatanungin ka ng dalawang bagay (bago o renewal, at para saan), saka ang city o barangay mo. Bibigyan ka ng maikling checklist, placeholder sa bayad at opisina, at laging may link sa official website. Hindi kami gumagawa ng fees o address.</p>
+    <h2>Ang demo</h2>
+    <p>Sa Home, i-type ang tanong mo — halimbawa, “paano kumuha ng NBI clearance.” Sa Usap, sasagutin mo ang mabilisang tanong. Pwede kang mag-download ng isang-pahinang gabay, mag-leave ng litrato ng documents (naka-save lang sa device mo), o pumili ng dalawang transaksyon sa Sabay-sabay.</p>
+    <h2>Bakit pwedeng pagkatiwalaan</h2>
+    <p>Ang sagot ay galing sa official sources lamang: passport.gov.ph, clearance.nbi.gov.ph, philsys.gov.ph, at comelec.gov.ph. Kung hindi confirmed ang amount o address, makikita mo ang “₱___ (i-check sa official page)” at ang link. Walang fixer, walang hula.</p>
+    <h2>Ano ang susunod</h2>
+    <p>Opsyonal sa susunod na phase: lobby kiosk sa harap ng mga opisina, para magamit ng mga taong walang phone o data habang naghihintay sa pila. Hindi ito parte ng one-hour build — idea lang para sa phase 2.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="index.html">Magtanong ngayon</a>
+    </div>
+  </main>
+  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <script src="config.js"></script>
+  <script src="prompt.js"></script>
+  <script src="app.js"></script>
+  <script>
+    RB.initShell("about");
+  </script>
+</body>
+</html>
