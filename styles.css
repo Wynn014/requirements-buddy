@@ -530,6 +530,41 @@ a.btn-cta:hover {
   box-shadow: var(--shadow);
 }
 
+.demo-note {
+  background: #F4F6FA;
+  border: 1px solid #D5DCE8;
+  color: #3A4254;
+  border-radius: var(--radius);
+  padding: 0.7rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.guide-sheet .check-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0 0 1rem;
+  counter-reset: check;
+}
+.guide-sheet .check-list li {
+  position: relative;
+  counter-increment: check;
+  padding: 0.4rem 0 0.4rem 2.1rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.guide-sheet .check-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 1.5px solid #001A4D;
+  border-radius: 2px;
+}
+
 .notice {
   background: var(--ok-bg);
   border: 2px solid var(--ok);
@@ -1004,8 +1039,8 @@ body.lang-picking { overflow: hidden; }
 @media print {
   .util-bar, .site-header, .tools, .tulong-panel,
   .no-print, .site-footer, .skip, .lang-screen, .hero-shape,
-  .services, .btn-lang { display: none !important; }
-  body { background: #fff; font-size: 16pt; color: #000; }
+  .services, .btn-lang, .demo-note { display: none !important; }
+  body { background: #fff; font-size: 13.5pt; color: #000; line-height: 1.55; }
   .wrap { max-width: none; padding: 0; }
   .guide-sheet {
     border: 0;
@@ -1013,7 +1048,9 @@ body.lang-picking { overflow: hidden; }
     padding: 0;
     box-shadow: none;
   }
-  a { color: #000; text-decoration: none; }
+  a { color: #0038A8; text-decoration: underline; }
   h1 { font-size: 22pt; }
-  h2 { font-size: 16pt; }
+  .guide-sheet h2 { font-size: 18pt; margin-top: 1.1rem; }
+  .guide-sheet h3 { font-size: 15pt; }
+  .guide-sheet p, .guide-sheet li { font-size: 13.5pt; line-height: 1.55; }
 }

@@ -12,7 +12,7 @@ The home screen first asks for a language, like a kiosk: **English**, **Taglish*
 
 - `index.html` — Home: title, tagline, and a large question box
 - `chat.html` — Usap: the conversation, qualifying questions, and the reply card
-- `guide.html` — Gabay: one-page guide (download as a text file, or print to PDF)
+- `guide.html` — Gabay: one-page guide (download as a PDF, or print)
 - `uploads.html` — Mga kopya: photo backups, thumbnails, and a backed-up vs missing bar (saved only on this device)
 - `sabay.html` — Sabay-sabay: pick two transactions and see a combined checklist, with shared items marked `(pang-dalawa ✓)`
 - `about.html` — Tungkol: a short 3-minute pitch
