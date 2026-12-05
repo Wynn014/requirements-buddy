@@ -3,51 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tungkol — Requirements Buddy</title>
+  <title data-i18n="about.title">Tungkol — Kumpleto PH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
 </head>
 <body>
-  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
-  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
-  <header class="topbar">
-    <a class="btn btn-nav" id="btn-back" href="index.html">← Bumalik</a>
-    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
-    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  <a class="skip" href="#main" data-i18n="chrome.skip">Laktawan papunta sa nilalaman</a>
+  <div class="util-bar">
+    <div class="util-inner">
+      <p class="util-label"><span class="util-brand">Kumpleto PH</span> · <span class="util-tag" data-i18n="brand.tagline">Requirements bago pumila</span></p>
+      <button type="button" class="btn-lang" id="btn-lang">Language / Wika / Pinulongan</button>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo-mark" aria-hidden="true">K</span>
+        <span class="brand-name">Kumpleto PH</span>
+      </a>
+      <nav class="sitenav" data-i18n-aria="chrome.navLabel">
+        <a href="index.html" data-page="index" data-i18n="chrome.nav.home">Home</a>
+        <a href="chat.html" data-page="chat" data-i18n="chrome.nav.chat">Usap</a>
+        <a href="guide.html" data-page="guide" data-i18n="chrome.nav.guide">Gabay</a>
+        <a href="uploads.html" data-page="uploads" data-i18n="chrome.nav.uploads">Mga kopya</a>
+        <a href="sabay.html" data-page="sabay" data-i18n="chrome.nav.sabay">Sabay-sabay</a>
+        <a href="about.html" data-page="about" data-i18n="chrome.nav.about">Tungkol</a>
+      </nav>
+    </div>
   </header>
-  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
-  <nav class="sitenav" aria-label="Mga page">
-    <a href="index.html" data-page="index">Home</a>
-    <a href="chat.html" data-page="chat">Usap</a>
-    <a href="guide.html" data-page="guide">Gabay</a>
-    <a href="uploads.html" data-page="uploads">Mga kopya</a>
-    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
-    <a href="about.html" data-page="about">Tungkol</a>
-  </nav>
+  <div class="tools">
+    <div class="tools-inner">
+      <a class="btn" id="btn-back" href="index.html" data-i18n="chrome.back">← Bumalik</a>
+      <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel" data-i18n="chrome.tulong" data-i18n-aria="chrome.tulongAria">Tulong</button>
+    </div>
+  </div>
+  <div class="tulong-panel" id="tulong-panel" role="region" data-i18n-aria="chrome.tulongAria"></div>
 
   <main id="main" class="wrap story">
-    <h1>Tungkol sa Requirements Buddy</h1>
-    <p class="tagline">Government info you can actually trust.</p>
-    <h2>Ang problema</h2>
-    <p>Maraming Pilipino ang naghahanap ng requirements sa Facebook groups at fixer posts. Doon, madalas magkakaiba ang fees, outdated ang listahan, at walang official source. Ang resulta: maling documents, sayang na pila, at pagkalito.</p>
-    <h2>Ang solusyon</h2>
-    <p>Requirements Buddy ay isang katulong sa Taglish para sa apat na transaksyon: Passport, NBI Clearance, National ID, at Voter Registration. Tatanungin ka ng dalawang bagay (bago o renewal, at para saan), saka ang city o barangay mo. Bibigyan ka ng maikling checklist, placeholder sa bayad at opisina, at laging may link sa official website. Hindi kami gumagawa ng fees o address.</p>
-    <h2>Ang demo</h2>
-    <p>Sa Home, i-type ang tanong mo — halimbawa, “paano kumuha ng NBI clearance.” Sa Usap, sasagutin mo ang mabilisang tanong. Pwede kang mag-download ng isang-pahinang gabay, mag-leave ng litrato ng documents (naka-save lang sa device mo), o pumili ng dalawang transaksyon sa Sabay-sabay.</p>
-    <h2>Bakit pwedeng pagkatiwalaan</h2>
-    <p>Ang sagot ay galing sa official sources lamang: passport.gov.ph, clearance.nbi.gov.ph, philsys.gov.ph, at comelec.gov.ph. Kung hindi confirmed ang amount o address, makikita mo ang “₱___ (i-check sa official page)” at ang link. Walang fixer, walang hula.</p>
-    <h2>Ano ang susunod</h2>
-    <p>Opsyonal sa susunod na phase: lobby kiosk sa harap ng mga opisina, para magamit ng mga taong walang phone o data habang naghihintay sa pila. Hindi ito parte ng one-hour build — idea lang para sa phase 2.</p>
+    <h1 data-i18n="about.h1">Tungkol sa Kumpleto PH</h1>
+    <p class="tagline" data-i18n="about.tagline">Requirements bago pumila.</p>
+    <h2 data-i18n="about.problemH">Ang problema</h2>
+    <p data-i18n="about.problem">Maraming Pilipino ang naghahanap ng requirements sa Facebook groups at fixer posts. Doon, madalas magkakaiba ang fees, outdated ang listahan, at walang official source. Ang resulta: maling documents, sayang na pila, at pagkalito.</p>
+    <h2 data-i18n="about.solutionH">Ang solusyon</h2>
+    <p data-i18n="about.solution">Ang Kumpleto PH ay isang katulong sa Taglish para sa apat na transaksyon: Passport, NBI Clearance, National ID, at Voter Registration. Tatanungin ka ng dalawang bagay (bago o renewal, at para saan), saka ang city o barangay mo. Bibigyan ka ng maikling checklist, placeholder sa bayad at opisina, at laging may link sa official website. Hindi kami gumagawa ng fees o address.</p>
+    <h2 data-i18n="about.demoH">Ang demo</h2>
+    <p data-i18n="about.demo">Sa Home, i-type ang tanong mo — halimbawa, “paano kumuha ng NBI clearance.” Sa Usap, sasagutin mo ang mabilisang tanong. Pwede kang mag-download ng isang-pahinang gabay, mag-leave ng litrato ng documents (naka-save lang sa device mo), o pumili ng dalawang transaksyon sa Sabay-sabay.</p>
+    <h2 data-i18n="about.trustH">Bakit pwedeng pagkatiwalaan</h2>
+    <p data-i18n="about.trust">Ang sagot ay galing sa official sources lamang: passport.gov.ph, clearance.nbi.gov.ph, philsys.gov.ph, at comelec.gov.ph. Kung hindi confirmed ang amount o address, makikita mo ang “₱___ (i-check sa official page)” at ang link. Walang fixer, walang hula.</p>
+    <h2 data-i18n="about.nextH">Ano ang susunod</h2>
+    <p data-i18n="about.next">Opsyonal sa susunod na phase: lobby kiosk sa harap ng mga opisina, para magamit ng mga taong walang phone o data habang naghihintay sa pila. Hindi ito parte ng one-hour build — idea lang para sa phase 2.</p>
     <div class="btn-row">
-      <a class="btn btn-primary" href="index.html">Magtanong ngayon</a>
+      <a class="btn btn-primary" href="index.html" data-i18n="about.askNow">Magtanong ngayon</a>
     </div>
   </main>
-  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-disclaimer" data-i18n="footer.disclaimer">This is an unofficial student project. It is not affiliated with any government agency.</p>
+      <p data-i18n="footer.check">Always check fees and offices on the official page.</p>
+      <p class="footer-links-label" data-i18n="footer.official">Official sources</p>
+      <ul class="footer-links">
+        <li><a href="https://www.passport.gov.ph" rel="noopener noreferrer">passport.gov.ph</a></li>
+        <li><a href="https://clearance.nbi.gov.ph" rel="noopener noreferrer">clearance.nbi.gov.ph</a></li>
+        <li><a href="https://philsys.gov.ph" rel="noopener noreferrer">philsys.gov.ph</a></li>
+        <li><a href="https://comelec.gov.ph" rel="noopener noreferrer">comelec.gov.ph</a></li>
+      </ul>
+    </div>
+  </footer>
   <script src="config.js"></script>
   <script src="prompt.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script>
     RB.initShell("about");

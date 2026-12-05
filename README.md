@@ -1,8 +1,12 @@
-# Requirements Buddy — demo site
+# Kumpleto PH — demo site
 
-A multi-page, senior-friendly demo of **Requirements Buddy** (also known as Buildathon): a Taglish assistant for four Philippine government transactions — Passport, NBI Clearance, National ID, and Voter Registration.
+A multi-page, senior-friendly demo of **Kumpleto PH** (also known as Buildathon): a Taglish assistant for four Philippine government transactions — Passport, NBI Clearance, National ID, and Voter Registration.
 
 This is a plain HTML, CSS, and JavaScript site. No frameworks. Fees and office addresses are always shown as placeholders: **₱___ (i-check sa official page)**. We never invent amounts.
+
+## Languages
+
+The home screen first asks for a language, like a kiosk: **English**, **Taglish** (recommended default), **Filipino**, or **Bisaya**. The choice is saved on this device and can be changed from the top bar.
 
 ## Pages
 
@@ -55,6 +59,6 @@ Every page follows these rules:
 ## Files worth knowing
 
 - `styles.css`, `app.js` — shared design and logic
-- `prompt.js` — the Buildathon system prompt for live chat
+- `prompt.js` — the Kumpleto PH assistant system prompt for live chat
 - `config.js` — `API_BASE`, `MODEL`, empty `API_KEY`, and `PROXY_URL`
 - `netlify/functions/chat.js` — server-side proxy that uses `XAI_API_KEY`
