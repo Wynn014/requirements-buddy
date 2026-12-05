@@ -132,7 +132,7 @@
           }
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.fee")) + "</strong> " + RB.escapeHtml(sec.fee) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.office")) + "</strong> " + RB.escapeHtml(sec.office) + "</p>";
-          html += "<p><strong>" + RB.escapeHtml(RB.t("guide.tip")) + "</strong> " + RB.escapeHtml(RB.tipFor()) + "</p>";
+          html += "<p><strong>" + RB.escapeHtml(RB.t("guide.tip")) + "</strong> " + RB.escapeHtml(RB.tipFor(sec.tx)) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.source")) + "</strong> <a href='" + RB.escapeHtml(sec.source) + "'>" + RB.escapeHtml(sec.sourceLabel) + "</a></p>";
         });
         sheet.innerHTML = html;

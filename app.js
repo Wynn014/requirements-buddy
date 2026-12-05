@@ -53,125 +53,110 @@
   var CHECKLISTS = {
     passport: {
       new: [
-        "Confirmed appointment sa official passport website (i-check)",
-        "Birth certificate o accepted proof of citizenship (i-check sa official page)",
-        "Valid government-issued ID (i-check ang accepted IDs sa official page)",
-        "Accomplished application form at photo, kung hinihingi (i-check)"
+        "Confirmed online appointment at passport.gov.ph (Courtesy Lane eligible applicants may not need an appointment — i-check sa official page)",
+        "Personal appearance",
+        "Accomplished application form (generated after you book, for regular applicants)",
+        "Original and photocopy of PSA Certificate of Live Birth on security paper (Local Civil Registrar copy if the PSA copy is unreadable)",
+        "If using a spouse's surname: original and photocopy of PSA Certificate of Marriage",
+        "Any acceptable valid ID, original plus 1 photocopy (official list: consular.dfa.gov.ph/valid-ids-for-passport-application)"
       ],
       renewal: [
-        "Confirmed appointment sa official passport website (i-check)",
-        "Current o latest passport (i-check)",
-        "Valid government-issued ID (i-check ang accepted IDs sa official page)",
-        "Supporting documents kung may change of name o status (i-check)"
+        "Confirmed online appointment at passport.gov.ph (Courtesy Lane eligible applicants may not need an appointment — i-check sa official page)",
+        "Personal appearance",
+        "Accomplished application form",
+        "Current ePassport with a photocopy of the data page",
+        "Original PSA-issued documents only if there is a change of name (for example Certificate of Marriage, annotated birth/marriage record, or Certificate of Death of spouse)",
+        "Lost, mutilated, or unclaimed passport cases need extra documents and may include a ₱350 penalty — i-check sa official renewal page"
       ]
     },
     nbi: {
       new: [
-        "Online registration at reference number mula sa official NBI website (i-check)",
-        "Valid government-issued ID (i-check kung ilan at ano ang accepted)",
-        "Appointment o branch schedule confirmation (i-check)"
+        "Online registration and completed profile at clearance.nbi.gov.ph, plus the reference number or QR code",
+        "Proof of payment / receipt (portal status must be PAID)",
+        "Two (2) valid government-issued IDs, original and not expired (official examples: Passport, Driver's License, National ID, UMID, Postal ID, or a PSA Birth Certificate)",
+        "Branch date and time chosen on the official portal (a paid transaction may have a grace period — i-check sa official page)",
+        "First-time job seekers: original Barangay Certificate and signed Oath of Undertaking; use the official First-Time Job Seekers portal"
       ],
       renewal: [
-        "Online registration at reference number mula sa official NBI website (i-check)",
-        "Previous NBI clearance, kung applicable (i-check)",
-        "Valid government-issued ID (i-check ang accepted IDs sa official page)",
-        "Appointment o branch schedule confirmation (i-check)"
+        "If eligible, online renewal at clearance.nbi.gov.ph when a previous clearance was issued after 2014 and your personal details are unchanged (courier delivery may be available — i-check sa official portal)",
+        "If you will visit a branch: reference number or QR code and proof of payment (PAID)",
+        "Two (2) valid government-issued IDs, original and not expired",
+        "Previous NBI clearance or NBI ID number, if the portal or branch asks for it"
       ]
     },
     philsys: {
       new: [
-        "Online Step-1 registration sa official National ID website (i-check)",
-        "Supporting documents for identity and birth, ayon sa official list (i-check)",
-        "Appointment for Step-2 biometric capture (i-check)"
+        "Walk in to any official National ID registration center listed on philsys.gov.ph (PSA Regional or Provincial Offices and other designated centers)",
+        "Original primary supporting document: PSA Certificate of Live Birth AND one government-issued photo ID; OR Philippine passport/ePassport; OR GSIS/SSS UMID; OR LTO student permit or driver's license",
+        "If you have no primary document: original secondary documents from the official list (philsys.gov.ph/supporting-documents/)"
       ],
       renewal: [
-        "Existing National ID details (i-check kung renewal, reprint, o correction)",
-        "Supporting documents listed on the official National ID page (i-check)",
-        "Appointment, kung kailangan (i-check)"
+        "Do not register again. Visit a National ID Registration Center that offers updating services (list on philsys.gov.ph)",
+        "Bring your existing National ID and supporting documents for the data you need to update",
+        "Registered persons may also access the Digital National ID through the eGovPH app"
       ]
     },
     voter: {
       new: [
-        "Proof of identity (accepted IDs — i-check sa official voter page)",
-        "Proof of residence o barangay, kung hinihingi (i-check)",
-        "Filled-out voter registration form (i-check kung saan ide-download o sasagutan)"
+        "Eligibility (i-check RA 8189 / official COMELEC page): Filipino citizen, at least 18 years old on election day, and meets the residency rules",
+        "Current period (COMELEC Resolution No. 11294, as of Dec 2026): 10 November 2026 to 30 July 2027, with listed holiday exceptions; some areas may start later — i-check sa official page",
+        "File in person at the Office of the Election Officer of the city, district, or municipality where you reside; biometrics will be captured",
+        "Valid government-issued ID (i-check official accepted IDs on comelec.gov.ph)",
+        "Accomplished voter registration form (CEF-1; i-check kung saan ide-download o sasagutan sa opisina)"
       ],
       renewal: [
-        "Existing voter record, kung meron (i-check — transfer, reactivation, o correction)",
-        "Proof of identity (accepted IDs — i-check sa official voter page)",
-        "Proof of new residence, kung transfer (i-check)"
+        "Existing voter record — use the correct transaction: transfer, reactivation, or correction of entries",
+        "Current period (COMELEC Resolution No. 11294, as of Dec 2026): 10 November 2026 to 30 July 2027; some areas may start later — i-check sa official page",
+        "File in person at the Office of the Election Officer (online filing, if any, is limited — i-check official COMELEC advisories)",
+        "Valid government-issued ID (i-check official accepted IDs on comelec.gov.ph)"
       ]
     }
   };
 
   var STEPS = {
     passport: [
-      "Mag-book ng appointment sa official passport website.",
-      "Ihanda ang requirements na naka-list sa official page (ayon sa bago o renewal mo).",
-      "Magbayad ayon sa official fee schedule — huwag hulaan ang amount.",
-      "Pumunta sa opisina sa appointment date, dala ang originals at photocopies.",
-      "Hintayin ang release o delivery, ayon sa official process."
+      "Mag-book ng appointment sa official site: passport.gov.ph (appointments are free to book; DFA says slots not made through that site are not legitimate).",
+      "Ihanda ang core requirements para sa new adult application o adult ePassport renewal (consular.dfa.gov.ph/adult-new/ or /adult-renewal-epassport/).",
+      "Magbayad ng official fee: Regular ₱950 o Expedite ₱1,200 (as of Dec 2026, DFA Passport FAQs). I-check ang total sa official payment screen.",
+      "Pumunta sa DFA Aseana o sa pinili mong Consular Office/TOPS sa appointment date, dala ang originals at photocopies.",
+      "Hintayin ang release: Regular 10 working days (NCR) / 12 working days (outside NCR); Expedite 5 working days (NCR) / 7 working days (outside NCR), as stated in the DFA FAQs — i-check the date given to you."
     ],
     nbi: [
-      "Mag-register online sa official NBI clearance website at kunin ang reference number.",
-      "Pumili ng branch at schedule.",
-      "Magbayad ayon sa official fee schedule — huwag hulaan ang amount.",
-      "Pumunta para sa biometrics at photo.",
-      "I-claim o hintayin ang clearance, ayon sa official process."
+      "Mag-register o mag-log in sa official portal: clearance.nbi.gov.ph, then complete your profile (spelling must match your IDs).",
+      "Apply for clearance, choose the nearest official branch and schedule, then save the reference number or QR code.",
+      "Magbayad: basic fee ₱130 plus e-payment charge (usually around ₱25–₱30 as of Dec 2026, nbi.gov.ph). Wait until the portal shows PAID.",
+      "Pumunta sa branch with your reference number, proof of payment, and two (2) valid government-issued IDs for photo, fingerprints, and e-signature.",
+      "Kung walang HIT, the clearance may be released at the center after biometrics. Kung may HIT, return on the date given (usually 5 to 10 working days, no extra payment) — i-check sa branch."
     ],
     philsys: [
-      "Mag-register sa official National ID website (Step 1).",
-      "Mag-book ng appointment para sa biometric capture.",
-      "Pumunta sa registration center, dala ang required documents.",
-      "Hintayin ang National ID, ayon sa official process."
+      "Go to any official National ID registration center listed on philsys.gov.ph, bringing original supporting documents (PhilSys FAQ, last update 13 February 2026).",
+      "Present a primary document if you have one, or secondary documents from the official list.",
+      "Complete demographic and biometric capture at the center. Keep your transaction slip / Transaction Reference Number.",
+      "After successful registration, the physical card, paper National ID, and Digital National ID (via eGovPH) are all valid proof of identity. Registration is free of any charge."
     ],
     voter: [
-      "Basahin ang latest requirements sa official voter registration page (period at IDs).",
-      "Pumunta sa Office of the Election Officer sa lungsod o munisipyo mo.",
-      "Sagutan ang form at magpa-biometrics.",
-      "Ingatan ang acknowledgement at i-follow up ang status ayon sa official process."
+      "I-check ang current registration period on comelec.gov.ph. For the 8 May 2028 elections, COMELEC Resolution No. 11294 sets 10 November 2026 to 30 July 2027, with listed holiday exceptions.",
+      "Pumunta sa Office of the Election Officer of the city, district, or municipality where you reside, during official hours.",
+      "File the accomplished form (CEF-1), present a valid ID, and complete biometrics in person.",
+      "For transfer, reactivation, or correction, use the matching transaction. Ingatan ang acknowledgement and follow official status updates."
     ]
   };
 
-  var TIPS = [
-    "I-double check lahat (requirements, bayad, schedule) sa official source link bago maglakad.",
-    "Magdala ng photocopies at originals.",
-    "Maagang pumunta; i-check ang name spelling bago magpa-photo o mag-submit.",
-    "Huwag umasa sa Facebook rumors o fixer — official page lang.",
-    "Kung sabay-sabay, i-prepare muna ang shared IDs para isang beses mo lang hahanapin."
-  ];
+  var TIPS = {
+    default: "I-double check lahat (requirements, bayad, schedule) sa official source link bago maglakad. Figures below are as of Dec 2026.",
+    sabay: "Kung sabay-sabay, i-prepare muna ang shared IDs para isang beses mo lang hahanapin. I-double check pa rin ang fees at schedule sa official pages.",
+    passport: "Processing time after your appointment (DFA Passport FAQs, as of Dec 2026): Regular 10 working days in NCR / 12 outside NCR; Expedite 5 working days in NCR / 7 outside NCR. I-check the release date given to you. Adult regular passports are valid for 10 years (RA 11983).",
+    nbi: "If your name gets a HIT, NBI says you usually return after 5 to 10 working days, with no extra payment (nbi.gov.ph, as of Dec 2026). For the official photo, avoid sando, tank top, shorts, or slippers. Online renewal with courier may be available if your last clearance was issued after 2014 and your details are unchanged — i-check sa official portal.",
+    philsys: "Registration is free of any charge (official PhilSys announcement, as of Dec 2026). The 13 Feb 2026 FAQ says to go to any official registration center with original documents. Huwag magbayad sa fixer.",
+    voter: "Current continuing registration for the 8 May 2028 national and local elections: 10 November 2026 to 30 July 2027 (COMELEC Resolution No. 11294), with listed holiday exceptions. Some areas may start later — i-check sa official page before you go."
+  };
 
-  var OFFICES = {
-    "quezon city": {
-      passport: "Department of Foreign Affairs consular office o satellite — Quezon City (i-verify sa official page)",
-      nbi: "NBI Clearance Center — Quezon City (i-verify sa official page)",
-      philsys: "National ID registration center — Quezon City (i-verify sa official page)",
-      voter: "Office of the Election Officer — Quezon City (i-verify sa official page)"
-    },
-    manila: {
-      passport: "Department of Foreign Affairs Aseana o Manila consular office (i-verify sa official page)",
-      nbi: "NBI Clearance Center — Manila (i-verify sa official page)",
-      philsys: "National ID registration center — Manila (i-verify sa official page)",
-      voter: "Office of the Election Officer — Manila (i-verify sa official page)"
-    },
-    cebu: {
-      passport: "Department of Foreign Affairs Cebu (i-verify sa official page)",
-      nbi: "NBI Clearance Center — Cebu (i-verify sa official page)",
-      philsys: "National ID registration center — Cebu (i-verify sa official page)",
-      voter: "Office of the Election Officer — Cebu (i-verify sa official page)"
-    },
-    davao: {
-      passport: "Department of Foreign Affairs Davao (i-verify sa official page)",
-      nbi: "NBI Clearance Center — Davao (i-verify sa official page)",
-      philsys: "National ID registration center — Davao (i-verify sa official page)",
-      voter: "Office of the Election Officer — Davao (i-verify sa official page)"
-    },
-    makati: {
-      passport: "Department of Foreign Affairs / consular office serving Makati (i-verify sa official page)",
-      nbi: "NBI Clearance Center near Makati (i-verify sa official page)",
-      philsys: "National ID registration center — Makati (i-verify sa official page)",
-      voter: "Office of the Election Officer — Makati (i-verify sa official page)"
-    }
+
+  var MAIN_OFFICES = {
+    passport: "Main: DFA Office of Consular Affairs (DFA Aseana), ASEANA Business Park, Pres. Diosdado Macapagal Blvd. cor. Bradco Ave., Brgy. Tambo, Parañaque City 1700 (as of Dec 2026, consular.dfa.gov.ph). Or piliin ang nearest DFA Consular Office or Temporary Offsite Passport Service — official lists: Consular Offices (COs) and TOPS on consular.dfa.gov.ph.",
+    nbi: "Main clearance office: NBI Clearance Center, NBI Clearance Building, United Nations Avenue, Ermita, Manila 1000, Monday–Friday 7:00 AM–5:00 PM (as of Dec 2026, nbi.gov.ph/contact/). Or piliin ang nearest NBI clearance branch on the official portal (clearance.nbi.gov.ph) and office list (nbi.gov.ph/nbi-clearance-offices/).",
+    philsys: "Walk in to any official National ID / PhilSys registration center, including PSA Regional and Provincial Offices and other designated centers listed on philsys.gov.ph (as of the 13 Feb 2026 PhilSys FAQ). Or nearest center: i-check the official list — do not use unofficial addresses.",
+    voter: "File at the Office of the Election Officer (OEO) of the city, district, or municipality where you reside (COMELEC Resolution No. 11294). COMELEC central office: Palacio del Gobernador Bldg., Gen. Luna St., Intramuros, Manila. Confirm your local OEO on comelec.gov.ph."
   };
 
   var CITY_ALIASES = {
@@ -195,12 +180,12 @@
     {
       id: "valid_id",
       label: "Valid government-issued ID",
-      keywords: ["valid government-issued id", "proof of identity", "accepted ids"]
+      keywords: ["valid government-issued id", "two (2) valid government-issued", "acceptable valid id", "acceptable ids", "proof of identity", "accepted ids", "government-issued identification", "government-issued photo id"]
     },
     {
       id: "birth_cert",
-      label: "Birth certificate / proof of birth or citizenship",
-      keywords: ["birth certificate", "proof of citizenship", "identity and birth", "supporting documents for identity"]
+      label: "PSA Certificate of Live Birth / proof of birth or citizenship",
+      keywords: ["birth certificate", "psa certificate of live birth", "psa-issued certificate of live birth", "proof of citizenship", "identity and birth", "supporting documents for identity"]
     }
   ];
 
@@ -211,7 +196,13 @@
     { id: "voter", re: /\bvoter|\bbotante|\bbumoto|\bboto\b|rehistro|rehistrad|comelec|pagboto|eleksiyon/i }
   ];
 
-  var FEE = "₱___ (i-check sa official page)";
+  var FEES = {
+    passport: "As of Dec 2026 (DFA Passport FAQs, consular.dfa.gov.ph/passport-faq/): Regular ₱950; Expedite ₱1,200 (same for new and renewal in the Philippines). Lost or mutilated ePassport penalty: ₱350 on top of the processing fee. Any online convenience or courier charge: i-check the total on the official appointment/payment screen at passport.gov.ph.",
+    nbi: "As of Dec 2026 (nbi.gov.ph/how-to-apply-nbi-clearance/ and nbi.gov.ph/citizens-charter/nbi-clearance/): Basic clearance fee ₱130, plus a minimal e-payment service charge, usually around ₱25–₱30 (i-check the exact total on clearance.nbi.gov.ph). Eligible first-time job seekers may get it free once under RA 11261 — use the official First-Time Job Seekers portal.",
+    philsys: "As of Dec 2026 (official PhilSys announcement on philsys.gov.ph): Registration is free of any charge. Do not pay fixers. Fees for other documents you may need (for example a PSA birth certificate) are separate.",
+    voter: "As of Dec 2026: no registration fee amount is published on the official COMELEC voter registration pages that we could confirm — i-check sa official page (comelec.gov.ph). Do not pay fixers."
+  };
+  var FEE = FEES;
 
   var PAGE_BACK = {
     index: null,
@@ -335,15 +326,19 @@
     return kind === "renewal" ? t("kind.renewal") : t("kind.new");
   }
 
-  function feeText() {
-    return FEE;
+  function feeText(tx) {
+    if (tx && FEES[tx]) return FEES[tx];
+    return "₱___ (i-check sa official page)";
   }
 
   function officeText(tx, locationKey, locationLabel) {
-    var loc = locationKey && OFFICES[locationKey];
-    if (loc && loc[tx]) return loc[tx];
+    var main = MAIN_OFFICES[tx];
     var place = locationLabel || t("place.yours");
-    return t("office.generic", { agency: AGENCY[tx], place: place });
+    if (!main) return t("office.generic", { agency: AGENCY[tx] || "", place: place });
+    if (place && place !== t("place.yours")) {
+      return main + " For " + place + ", use the official list or portal to choose the nearest office or branch — we do not invent local branch addresses.";
+    }
+    return main;
   }
 
   function shareIdForItem(item) {
@@ -414,9 +409,13 @@
     return { total: total, done: done, pct: pct, rows: rows };
   }
 
-  function tipFor() {
-    if (state.sabay && state.transactions.length >= 2) return TIPS[4];
-    return TIPS[0];
+  function tipFor(tx) {
+    if (tx && TIPS[tx]) return TIPS[tx];
+    if (state.sabay && state.transactions.length >= 2) return TIPS.sabay;
+    if (state.transactions && state.transactions.length === 1 && TIPS[state.transactions[0]]) {
+      return TIPS[state.transactions[0]];
+    }
+    return TIPS.default;
   }
 
   function buildReplySections() {
@@ -428,7 +427,7 @@
         kind: intake.kind || "new",
         purpose: intake.purpose || "iba pa",
         items: checklistItems(tx, intake.kind),
-        fee: feeText(),
+        fee: feeText(tx),
         office: officeText(tx, state.locationKey, state.location),
         source: SOURCES[tx],
         sourceLabel: SOURCE_LABELS[tx]
@@ -793,7 +792,7 @@
       lines.push("");
       lines.push(t("guide.tipHead"));
       lines.push("- " + tipFor());
-      lines.push("- " + TIPS[1]);
+      lines.push("- Magdala ng photocopies at originals.");
       lines.push("");
       lines.push(t("guide.sourceHead"));
       lines.push(sec.sourceLabel + ": " + sec.source);
@@ -1279,8 +1278,9 @@
   }
 
 
-  function feeForPdf() {
-    return pdfSafeText(String(feeText()).replace(/₱/g, "PHP "));
+  function feeForPdf(sec) {
+    var raw = (sec && sec.fee) ? sec.fee : feeText(sec && sec.tx);
+    return pdfSafeText(String(raw).replace(/₱/g, "PHP "));
   }
 
   function pdfSafeText(text) {
@@ -1533,7 +1533,7 @@
         doc.setTextColor.apply(doc, navy);
         doc.text(pdfSafeText(String(heads.fee)), margin, y);
         y += 18;
-        writeParagraph(feeForPdf(), 13.5, 20, [25, 25, 35], "normal");
+        writeParagraph(feeForPdf(sec), 13.5, 20, [25, 25, 35], "normal");
         y += 10;
 
         ensureSpace(36);
@@ -1545,7 +1545,7 @@
         writeParagraph(sec.office || "", 13.5, 20, [25, 25, 35], "normal");
         y += 10;
 
-        var tip = tipFor();
+        var tip = tipFor(sec.tx);
         var tipBody = pdfSafeText(String(heads.tip) + "  " + String(tip || ""));
         doc.setFont("helvetica", "normal");
         doc.setFontSize(13);
@@ -1620,6 +1620,8 @@
     STEPS: STEPS,
     TIPS: TIPS,
     FEE: FEE,
+    FEES: FEES,
+    MAIN_OFFICES: MAIN_OFFICES,
     get state() { return state; },
     set state(v) { state = v; saveState(state); },
     loadState: function () { state = loadState(); return state; },
