@@ -72,6 +72,7 @@
   <script src="config.js"></script>
   <script src="prompt.js"></script>
   <script src="i18n.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="app.js"></script>
   <script>
     (function () {
@@ -100,24 +101,34 @@
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.type")) + "</strong> " + RB.escapeHtml(RB.kindLabel(sec.kind)) + " · <strong>" + RB.escapeHtml(RB.t("guide.for")) + "</strong> " + RB.escapeHtml(RB.purposeLabel(sec.purpose)) + "</p>";
           html += "<h3>" + RB.escapeHtml(RB.t("guide.steps")) + "</h3><ol>";
           (RB.STEPS[sec.tx] || []).forEach(function (s) { html += "<li>" + RB.escapeHtml(s) + "</li>"; });
-          html += "</ol><h3>" + RB.escapeHtml(RB.t("guide.needs")) + "</h3><ul>";
+          html += "</ol>";
+          function renderList(title, items) {
+            html += "<h3>" + RB.escapeHtml(title) + "</h3><ol class='check-list'>";
+            (items || []).forEach(function (item) {
+              var share = sabay ? RB.shareIdForItem(item) : null;
+              var text = item;
+              if (share) {
+                if (usedShare[share]) return;
+                usedShare[share] = true;
+                var rows = RB.allRequirementRows();
+                var row = rows.find(function (r) { return r.id === "share:" + share; });
+                if (row) text = row.item;
+              }
+              html += "<li>" + RB.escapeHtml(text);
+              if (share) html += " <span class='shared-tag'>" + RB.escapeHtml(RB.t("share.tag")) + "</span>";
+              html += "</li>";
+            });
+            html += "</ol>";
+          }
           usedShare = {};
-          sec.items.forEach(function (item) {
-            var share = sabay ? RB.shareIdForItem(item) : null;
-            var text = item;
-            if (share) {
-              if (usedShare[share]) return;
-              usedShare[share] = true;
-              text = item;
-              var rows = RB.allRequirementRows();
-              var row = rows.find(function (r) { return r.id === "share:" + share; });
-              if (row) text = row.item;
-            }
-            html += "<li>" + RB.escapeHtml(text);
-            if (share) html += " <span class='shared-tag'>" + RB.escapeHtml(RB.t("share.tag")) + "</span>";
-            html += "</li>";
-          });
-          html += "</ul>";
+          if (sec.tx === "nbi") {
+            var currentKind = sec.kind === "renewal" ? "renewal" : "new";
+            var otherKind = currentKind === "new" ? "renewal" : "new";
+            renderList(RB.t("pdf.current") + " — " + RB.kindLabel(currentKind), RB.checklistItems("nbi", currentKind));
+            renderList((otherKind === "renewal" ? RB.t("pdf.ifRenewal") : RB.t("pdf.ifNew")) + " — " + RB.kindLabel(otherKind), RB.checklistItems("nbi", otherKind));
+          } else {
+            renderList(RB.t("guide.needs"), sec.items);
+          }
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.fee")) + "</strong> " + RB.escapeHtml(sec.fee) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.office")) + "</strong> " + RB.escapeHtml(sec.office) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.tip")) + "</strong> " + RB.escapeHtml(RB.tipFor()) + "</p>";
@@ -128,7 +139,22 @@
       paintGuide();
       window.addEventListener("rb:langchange", paintGuide);
       document.getElementById("btn-download").addEventListener("click", function () {
-        RB.downloadText(RB.t("guide.filename"), RB.buildGuideText());
+        var btn = document.getElementById("btn-download");
+        btn.disabled = true;
+        RB.downloadGuidePdf().then(function () {
+          btn.disabled = false;
+        }).catch(function () {
+          btn.disabled = false;
+          var note = document.getElementById("pdf-fail");
+          if (!note) {
+            note = document.createElement("p");
+            note.id = "pdf-fail";
+            note.className = "error is-visible";
+            note.style.display = "block";
+            btn.parentNode.appendChild(note);
+          }
+          note.textContent = RB.t("guide.pdfFail");
+        });
       });
       document.getElementById("btn-print").addEventListener("click", function () { window.print(); });
     })();

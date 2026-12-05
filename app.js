@@ -241,6 +241,9 @@
       sabay: false,
       backups: [],
       phase: "idle",
+      qualifyAsks: 0,
+      locateAsks: 0,
+      lastPrompt: "",
       liveMode: false,
       pendingImages: [],
       updatedAt: Date.now()
@@ -284,18 +287,26 @@
   }
 
   function detectKind(text) {
-    var t = String(text || "").toLowerCase();
-    if (/\brenew|\brenewal\b|ulit|may dati|existing|update|papalit|already have|naa na|naa nay daan|usbon/.test(t)) return "renewal";
-    if (/\bnew\b|\bbago\b|bag-o|unang|first\s*time|first-time|wala pa|brand new/.test(t)) return "new";
+    var s = String(text || "").toLowerCase().trim();
+    if (/^(new|renewal)$/.test(s)) return s;
+    if (s.indexOf("kind:new") !== -1) return "new";
+    if (s.indexOf("kind:renewal") !== -1) return "renewal";
+    if (/\brenew(?:al|ing)?\b|i-?renew|\bluma\b|ulit|may dati|existing|update|papalit|already have|naa na|naa nay daan|usbon|second time/.test(s)) return "renewal";
+    if (/\bnew\b|\bbago\b|bag-?o|\bunang?\b|\bfirst\b|first-time|wala pa|brand new|una pa/.test(s)) return "new";
     return null;
   }
 
   function detectPurpose(text) {
-    var t = String(text || "").toLowerCase();
-    if (/trabaho|work|\bjob\b|employment|panginabuhi/.test(t)) return "trabaho";
-    if (/travel|byahe|abroad|trip|turismo/.test(t)) return "travel";
-    if (/school|eskuwela|eskwela|eskwelahan|eskuylahan|aral|estudyante|stud/.test(t)) return "school";
-    if (/iba pa|lain pa|laing|other|personal|wala lang/.test(t)) return "iba pa";
+    var s = String(text || "").toLowerCase().trim();
+    if (/^(trabaho|travel|school|iba pa)$/.test(s)) return s;
+    if (s.indexOf("purpose:trabaho") !== -1 || s.indexOf("purpose:work") !== -1) return "trabaho";
+    if (s.indexOf("purpose:travel") !== -1) return "travel";
+    if (s.indexOf("purpose:school") !== -1) return "school";
+    if (s.indexOf("purpose:iba") !== -1 || s.indexOf("purpose:other") !== -1) return "iba pa";
+    if (/trabaho|\bwork\b|\bjob\b|employment|panginabuhi/.test(s)) return "trabaho";
+    if (/travel|b[iy]ahe|abroad|trip|turismo/.test(s)) return "travel";
+    if (/school|eskuwela|eskwela|eskwelahan|eskuylahan|aral|estudyante|\bstud/.test(s)) return "school";
+    if (/iba pa|lain pa|\blain\b|\blain\b|other|personal|wala lang/.test(s)) return "iba pa";
     return null;
   }
 
@@ -507,6 +518,11 @@
         if (state.sabay && state.transactions.length === 1) {
           /* wait for second tx; still start qualify later */
         }
+        if (state.phase === "idle") {
+          state.qualifyAsks = 0;
+          state.locateAsks = 0;
+          state.lastPrompt = "";
+        }
         state.transactions.forEach(function (tx) {
           if (!state.intakes[tx]) state.intakes[tx] = { kind: null, purpose: null };
         });
@@ -555,6 +571,30 @@
     return missing;
   }
 
+  function fillMissingDefaults() {
+    state.transactions.forEach(function (tx) {
+      if (!state.intakes[tx]) state.intakes[tx] = { kind: null, purpose: null };
+      if (!state.intakes[tx].kind) state.intakes[tx].kind = "new";
+      if (!state.intakes[tx].purpose) state.intakes[tx].purpose = "trabaho";
+    });
+  }
+
+  function nextQualifyQuestion() {
+    var missingKind = state.transactions.some(function (tx) {
+      var i = state.intakes[tx] || {};
+      return !i.kind;
+    });
+    var missingPurpose = state.transactions.some(function (tx) {
+      var i = state.intakes[tx] || {};
+      return !i.purpose;
+    });
+    var names = joinAnd(state.transactions.map(function (id) { return LABELS[id]; }));
+    if (missingKind && missingPurpose) return qualifyQuestion();
+    if (missingKind) return t("bot.askKind", { names: names });
+    if (missingPurpose) return t("bot.askPurpose", { names: names });
+    return null;
+  }
+
   function advancePhase() {
     if (!state.transactions.length) {
       state.phase = "idle";
@@ -566,21 +606,31 @@
     }
     if (!intakesComplete()) {
       state.phase = "qualify";
-      var left = missingIntake();
-      if (left.length && state.transactions.some(function (tx) {
-        var i = state.intakes[tx] || {};
-        return i.kind || i.purpose;
-      })) {
-        var names = joinAnd(left.map(function (id) { return LABELS[id]; }));
-        return t("bot.qualifyFollowup", { names: names });
+      var q = nextQualifyQuestion();
+      var asks = state.qualifyAsks || 0;
+      if (asks >= 2 || (q && state.lastPrompt && q === state.lastPrompt)) {
+        fillMissingDefaults();
+      } else {
+        state.qualifyAsks = asks + 1;
+        state.lastPrompt = q;
+        return q;
       }
-      return qualifyQuestion();
     }
     if (!state.location) {
       state.phase = "locate";
-      return locateQuestion();
+      var lq = locateQuestion();
+      var locAsks = state.locateAsks || 0;
+      if (locAsks >= 1 || (state.lastPrompt && state.lastPrompt === lq)) {
+        state.location = state.location || t("place.yours");
+        state.locationKey = state.locationKey || "";
+      } else {
+        state.locateAsks = locAsks + 1;
+        state.lastPrompt = lq;
+        return lq;
+      }
     }
     state.phase = "done";
+    state.lastPrompt = "";
     return formatLocalReply();
   }
 
@@ -673,6 +723,9 @@
       state.intakes[tx] = { kind: null, purpose: null };
     });
     state.phase = state.transactions.length ? "qualify" : "idle";
+    state.qualifyAsks = 0;
+    state.locateAsks = 0;
+    state.lastPrompt = "";
     state.location = state.location || "";
     saveState(state);
   }
@@ -829,6 +882,19 @@
     }
   }
 
+  function isStaticHost() {
+    try {
+      var proto = location.protocol || "";
+      var host = location.hostname || "";
+      if (proto === "file:") return true;
+      if (/github\.io$/.test(host)) return true;
+      if (isNetlifyHost()) return false;
+      return true;
+    } catch (e) {
+      return true;
+    }
+  }
+
   function proxyFailedBefore() {
     try { return sessionStorage.getItem("reqbuddy-proxy-fail") === "1"; } catch (e) { return false; }
   }
@@ -848,6 +914,8 @@
   function shouldTryLive() {
     if (window.REQBUDDY_FORCE_OFFLINE) return false;
     if (hasDirectKey()) return true;
+    if (proxyFailedBefore()) return false;
+    if (isStaticHost()) return false;
     return !!proxyUrl();
   }
 
@@ -928,7 +996,12 @@
     });
   }
 
-  function sendWithAiOrFallback(userText, images) {
+  function sendWithAiOrFallback(userText, images, meta) {
+    meta = meta || {};
+    if (meta.kind || meta.purpose) {
+      setKindPurpose(meta.kind || null, meta.purpose || null);
+    }
+    if (meta.location) setLocation(meta.location);
     applyDetectionsFromText(userText || "");
     if (images && images.length) {
       /* mark later via UI tag; keep images on the user message */
@@ -1205,7 +1278,284 @@
     });
   }
 
-  window.RB = {
+
+  function feeForPdf() {
+    return String(feeText()).replace(/₱/g, "PHP ");
+  }
+
+  function guidePdfFilename() {
+    var sections = buildReplySections();
+    var map = { nbi: "nbi-clearance", passport: "passport", philsys: "national-id", voter: "voter-registration" };
+    var slug = "guide";
+    if (sections.length === 1) slug = map[sections[0].tx] || sections[0].tx;
+    else if (sections.length >= 2) slug = "sabay";
+    return "kumpleto-ph-guide-" + slug + ".pdf";
+  }
+
+  function ensureJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+      s.async = true;
+      s.onload = function () {
+        if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
+        else reject(new Error("jsPDF missing after load"));
+      };
+      s.onerror = function () { reject(new Error("jsPDF failed to load")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function buildGuidePdfBlob() {
+    return ensureJsPdf().then(function (JsPDF) {
+      var doc = new JsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
+      var pageW = doc.internal.pageSize.getWidth();
+      var pageH = doc.internal.pageSize.getHeight();
+      var margin = 48;
+      var navy = [0, 26, 77];
+      var blue = [0, 56, 168];
+      var footerH = 56;
+      var y = 0;
+      function cleanHead(s) {
+        var raw = String(s || "").trim();
+        raw = raw.replace(/^[^\w]+/, "").trim();
+        if (raw && raw.charAt(raw.length - 1) !== ":") raw += ":";
+        return raw;
+      }
+      var rawHeads = (window.I18N && I18N.sectionHeaders) ? I18N.sectionHeaders() : {
+        checklist: t("bot.header.checklist"),
+        fee: t("bot.header.fee"),
+        office: t("bot.header.office"),
+        tip: t("bot.header.tip"),
+        source: t("bot.header.source")
+      };
+      var heads = {
+        checklist: cleanHead(rawHeads.checklist),
+        fee: cleanHead(rawHeads.fee),
+        office: cleanHead(rawHeads.office),
+        tip: cleanHead(rawHeads.tip),
+        source: cleanHead(rawHeads.source)
+      };
+
+      function drawHeader() {
+        doc.setFillColor.apply(doc, navy);
+        doc.rect(0, 0, pageW, 78, "F");
+        doc.setFillColor(255, 255, 255);
+        doc.circle(margin + 16, 39, 16, "F");
+        doc.setTextColor.apply(doc, navy);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("K", margin + 16, 44.5, { align: "center" });
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(18);
+        doc.text("Kumpleto PH", margin + 40, 34);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.text(String(t("brand.tagline") || ""), margin + 40, 52);
+      }
+
+      function ensureSpace(h) {
+        if (y + h > pageH - footerH - 10) {
+          doc.addPage();
+          drawHeader();
+          y = 102;
+        }
+      }
+
+      function writeParagraph(text, size, leading, color, font) {
+        doc.setFont("helvetica", font || "normal");
+        doc.setFontSize(size);
+        if (color) doc.setTextColor.apply(doc, color);
+        var lines = doc.splitTextToSize(String(text || ""), pageW - margin * 2);
+        var h = lines.length * leading;
+        ensureSpace(h);
+        doc.text(lines, margin, y);
+        y += h;
+      }
+
+      function drawChecklist(title, items, sabayUsed) {
+        ensureSpace(28);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor.apply(doc, navy);
+        var titleLines = doc.splitTextToSize(String(title || ""), pageW - margin * 2);
+        doc.text(titleLines, margin, y);
+        y += titleLines.length * 18 + 6;
+        (items || []).forEach(function (item, idx) {
+          var text = item;
+          if (sabayUsed) {
+            var share = shareIdForItem(item);
+            if (share) {
+              if (sabayUsed[share]) return;
+              sabayUsed[share] = true;
+              text = shareLabel(share, item) + " " + t("share.tag");
+            }
+          }
+          var body = (idx + 1) + ".  " + text;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(13.5);
+          var wrapped = doc.splitTextToSize(body, pageW - margin * 2 - 28);
+          var h = wrapped.length * 19;
+          ensureSpace(h + 8);
+          doc.setDrawColor.apply(doc, navy);
+          doc.setLineWidth(1);
+          doc.rect(margin, y - 11, 12, 12);
+          doc.setTextColor(25, 25, 35);
+          doc.text(wrapped, margin + 20, y);
+          y += h + 8;
+        });
+        y += 6;
+      }
+
+      drawHeader();
+      y = 102;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.setTextColor.apply(doc, navy);
+      doc.text(t("pdf.title"), margin, y);
+      y += 24;
+      var dateStr = new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(12);
+      doc.setTextColor(80, 86, 98);
+      doc.text(t("pdf.generated", { date: dateStr }), margin, y);
+      y += 20;
+      if (state.location) {
+        writeParagraph(t("guide.place") + " " + state.location, 13.5, 20, [30, 30, 40], "normal");
+        y += 6;
+      }
+
+      var sections = buildReplySections();
+      if (!sections.length) {
+        writeParagraph(t("guide.noTx"), 14, 20, [30, 30, 40], "normal");
+      }
+
+      var sabay = state.sabay && sections.length >= 2;
+      sections.forEach(function (sec) {
+        ensureSpace(40);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.setTextColor.apply(doc, blue);
+        doc.text(sec.label, margin, y);
+        y += 22;
+        writeParagraph(
+          t("guide.type") + " " + kindLabel(sec.kind) + "  ·  " + t("guide.for") + " " + purposeLabel(sec.purpose),
+          13.5,
+          20,
+          [30, 30, 40],
+          "normal"
+        );
+        y += 10;
+
+        var lists = [];
+        if (sec.tx === "nbi") {
+          var currentKind = sec.kind === "renewal" ? "renewal" : "new";
+          var otherKind = currentKind === "new" ? "renewal" : "new";
+          lists.push({
+            title: t("pdf.current") + " — " + kindLabel(currentKind),
+            items: checklistItems("nbi", currentKind)
+          });
+          lists.push({
+            title: (otherKind === "renewal" ? t("pdf.ifRenewal") : t("pdf.ifNew")) + " — " + kindLabel(otherKind),
+            items: checklistItems("nbi", otherKind)
+          });
+        } else {
+          lists.push({ title: heads.checklist, items: sec.items });
+        }
+        var usedShare = sabay ? {} : null;
+        lists.forEach(function (list) {
+          drawChecklist(list.title, list.items, usedShare);
+        });
+
+        ensureSpace(36);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor.apply(doc, navy);
+        doc.text(String(heads.fee), margin, y);
+        y += 18;
+        writeParagraph(feeForPdf(), 13.5, 20, [25, 25, 35], "normal");
+        y += 10;
+
+        ensureSpace(36);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor.apply(doc, navy);
+        doc.text(String(heads.office), margin, y);
+        y += 18;
+        writeParagraph(sec.office, 13.5, 20, [25, 25, 35], "normal");
+        y += 10;
+
+        var tip = tipFor();
+        var tipBody = String(heads.tip) + "  " + String(tip || "");
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(13);
+        var tipLines = doc.splitTextToSize(tipBody, pageW - margin * 2 - 24);
+        var boxH = tipLines.length * 18 + 22;
+        ensureSpace(boxH + 10);
+        doc.setFillColor(232, 238, 248);
+        doc.roundedRect(margin, y, pageW - margin * 2, boxH, 8, 8, "F");
+        doc.setTextColor.apply(doc, navy);
+        doc.text(tipLines, margin + 12, y + 18);
+        y += boxH + 16;
+
+        ensureSpace(40);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor.apply(doc, navy);
+        doc.text(String(heads.source), margin, y);
+        y += 18;
+        var src = sec.source || "";
+        var srcLabel = sec.sourceLabel || src;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(13);
+        doc.setTextColor.apply(doc, blue);
+        if (src) doc.textWithLink(srcLabel, margin, y, { url: src });
+        else doc.text(srcLabel, margin, y);
+        y += 16;
+        if (src && src !== srcLabel) {
+          doc.setFontSize(11);
+          doc.textWithLink(src, margin, y, { url: src });
+          y += 16;
+        }
+        y += 14;
+      });
+
+      var pages = doc.internal.getNumberOfPages();
+      var disc = t("pdf.footer");
+      for (var i = 1; i <= pages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(0, 56, 168);
+        doc.setLineWidth(0.7);
+        doc.line(margin, pageH - footerH, pageW - margin, pageH - footerH);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9);
+        doc.setTextColor(70, 74, 86);
+        var lines = doc.splitTextToSize(disc, pageW - margin * 2 - 70);
+        doc.text(lines, margin, pageH - 40);
+        doc.setTextColor.apply(doc, navy);
+        doc.text(t("pdf.page", { n: String(i), total: String(pages) }), pageW - margin, pageH - 28, { align: "right" });
+      }
+
+      return doc.output("blob");
+    });
+  }
+
+  function downloadGuidePdf() {
+    return buildGuidePdfBlob().then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = guidePdfFilename();
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      return blob;
+    });
+  }
+
+    window.RB = {
     LABELS: LABELS,
     SOURCES: SOURCES,
     SOURCE_LABELS: SOURCE_LABELS,
@@ -1241,6 +1591,9 @@
     removeBackup: removeBackup,
     buildGuideText: buildGuideText,
     downloadText: downloadText,
+    downloadGuidePdf: downloadGuidePdf,
+    buildGuidePdfBlob: buildGuidePdfBlob,
+    guidePdfFilename: guidePdfFilename,
     applyDemo: applyDemo,
     applyDetectionsFromText: applyDetectionsFromText,
     advancePhase: advancePhase,

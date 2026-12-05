@@ -189,6 +189,17 @@
       "bot.qualifyBundle": "All right, let's get ready for {names} together.\n\nJust two questions (you can answer both in one message, for each one):\n1. New, or a renewal?\n2. What is it for — work, travel, school, or other?",
       "bot.qualifySingle": "All right, {names}.\n\nJust two questions:\n1. New, or a renewal?\n2. What is it for — work, travel, school, or other?",
       "bot.qualifyFollowup": "Thank you. For {names}, is it new or a renewal? And what is it for — work, travel, school, or other?",
+      "bot.askKind": "Thank you. For {names}, is it new or a renewal?",
+      "bot.askPurpose": "Thank you. For {names}, what is it for — work, travel, school, or other?",
+      "bot.demoNote": "Demo mode: answers on this page come from the demo, not a live government chat. Fees and offices: always check the official page.",
+      "pdf.title": "One-page guide",
+      "pdf.generated": "Prepared {date}",
+      "pdf.current": "Your checklist",
+      "pdf.ifNew": "If this is your first time (new)",
+      "pdf.ifRenewal": "If this is a renewal",
+      "pdf.footer": "Kumpleto PH is an unofficial student project and is not affiliated with any government agency. Fees and offices: always check the official page.",
+      "pdf.page": "Page {n} of {total}",
+      "guide.pdfFail": "Could not make the PDF. You can still print the guide.",
       "bot.locate": "Thank you. Which city or barangay are you in? I can point you to an office — we will still check the official page.",
       "bot.unclear": "I did not get that. Please type it again, for example: NBI clearance.\n\nI can help with four transactions: Passport, NBI Clearance, National ID, or Voter Registration. You can also do two at once, for example: NBI and passport together.",
       "bot.needSecond": "All right, we'll do two together. What is the second transaction? Passport, NBI Clearance, National ID, or Voter Registration?",
@@ -394,6 +405,17 @@
       "bot.qualifyBundle": "Sige, sabay-sabay tayong maghanda para sa {names}.\n\nDalawang tanong lang (pwede mong sagutin sa isang mensahe, para sa bawat isa):\n1. Bago pa lang, o renewal?\n2. Para saan — trabaho, travel, school, o iba pa?",
       "bot.qualifySingle": "Sige, {names}.\n\nDalawang tanong lang:\n1. Bago pa lang, o renewal?\n2. Para saan — trabaho, travel, school, o iba pa?",
       "bot.qualifyFollowup": "Salamat. Para sa {names}, bago pa lang o renewal? At para saan — trabaho, travel, school, o iba pa?",
+      "bot.askKind": "Salamat. Para sa {names}, bago pa lang o renewal?",
+      "bot.askPurpose": "Salamat. Para sa {names}, para saan — trabaho, travel, school, o iba pa?",
+      "bot.demoNote": "Demo mode: ang sagot sa page na ito ay galing sa demo, hindi live na government chat. Fees at opisina: i-check palagi sa official page.",
+      "pdf.title": "One-page guide",
+      "pdf.generated": "Inihanda noong {date}",
+      "pdf.current": "Iyong checklist",
+      "pdf.ifNew": "Kung first time (bago)",
+      "pdf.ifRenewal": "Kung renewal",
+      "pdf.footer": "Ang Kumpleto PH ay isang unofficial student project at hindi affiliated sa anumang government agency. Fees and offices: always check the official page.",
+      "pdf.page": "Pahina {n} ng {total}",
+      "guide.pdfFail": "Hindi nabuo ang PDF. Pwede mo pa ring i-print ang gabay.",
       "bot.locate": "Salamat. Saang city o barangay ka? Para ma-point kita sa opisina — i-check pa rin natin sa official page.",
       "bot.unclear": "Hindi ko nakuha ’yan. Subukan mong i-type ulit, halimbawa: NBI clearance.\n\nPwede kitang tulungan sa apat na transaksyon: Passport, NBI Clearance, National ID, o Voter Registration. Pwede ring sabay-sabay, halimbawa: NBI at passport sabay.",
       "bot.needSecond": "Sige, sabay-sabay. Anong pangalawang transaksyon? Passport, NBI Clearance, National ID, o Voter Registration?",
@@ -599,6 +621,17 @@
       "bot.qualifyBundle": "Sige, andamon nato dungan ang {names}.\n\nDuha ra ka pangutana (pwede nimo tubagon sa usa ka mensahe, para sa matag usa):\n1. Bag-o pa lang, o renewal?\n2. Para unsa — trabaho, byahe, eskwela, o lain pa?",
       "bot.qualifySingle": "Sige, {names}.\n\nDuha ra ka pangutana:\n1. Bag-o pa lang, o renewal?\n2. Para unsa — trabaho, byahe, eskwela, o lain pa?",
       "bot.qualifyFollowup": "Salamat. Para sa {names}, bag-o pa lang o renewal? Ug para unsa — trabaho, byahe, eskwela, o lain pa?",
+      "bot.askKind": "Salamat. Para sa {names}, bag-o pa lang o renewal?",
+      "bot.askPurpose": "Salamat. Para sa {names}, para unsa — trabaho, byahe, eskwela, o lain pa?",
+      "bot.demoNote": "Demo mode: ang tubag niini nga panid gikan sa demo, dili live nga government chat. Fees ug opisina: i-check kanunay sa official page.",
+      "pdf.title": "One-page guide",
+      "pdf.generated": "Giandam kaniadtong {date}",
+      "pdf.current": "Imong checklist",
+      "pdf.ifNew": "Kung first time (bag-o)",
+      "pdf.ifRenewal": "Kung renewal",
+      "pdf.footer": "Ang Kumpleto PH usa ka unofficial student project ug wala affiliated sa bisan unsang government agency. Fees and offices: always check the official page.",
+      "pdf.page": "Pahina {n} sa {total}",
+      "guide.pdfFail": "Wala mahimo ang PDF. Mahimo pa nimo i-print ang giya.",
       "bot.locate": "Salamat. Asa nga city o barangay ka? Para matudlo tika sa opisina — i-check gihapon nato sa official page.",
       "bot.unclear": "Wala nako nakuha. Palihog i-type pag-usab, pananglitan: NBI clearance.\n\nMatabangan tika sa upat ka transaksyon: Passport, NBI Clearance, National ID, o Voter Registration. Pwede pud dungan, pananglitan: NBI ug passport dungan.",
       "bot.needSecond": "Sige, dungan. Unsa ang ikaduhang transaksyon? Passport, NBI Clearance, National ID, o Voter Registration?",
@@ -630,6 +663,7 @@
   DICT.tgl = {};
   Object.keys(DICT.fil).forEach(function (k) { DICT.tgl[k] = DICT.fil[k]; });
   var TAGLISH = {
+    "bot.demoNote": "Demo mode: ang sagot sa page na ito ay galing sa demo, hindi live na government chat. Fees at offices: i-check palagi sa official page.",
     "home.tagline": "Requirements bago pumila.",
     "brand.tagline": "Requirements bago pumila.",
     "guide.sheetTagline": "Requirements bago pumila.",
@@ -687,6 +721,22 @@
   }
 
   var current = readStored();
+
+  function applyQueryLang() {
+    try {
+      var params = new URLSearchParams(location.search);
+      if (!params.has("lang")) return;
+      var q = params.get("lang");
+      if (SUPPORTED.indexOf(q) !== -1) {
+        current = q;
+        try { localStorage.setItem(STORAGE_KEY, q); } catch (e) {}
+      } else if (!q || q === "pick") {
+        current = null;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  applyQueryLang();
 
   function t(key, vars) {
     var lang = current || "tgl";
