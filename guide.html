@@ -98,8 +98,14 @@
         if (RB.state.location) html += "<p><strong>" + RB.escapeHtml(RB.t("guide.place")) + "</strong> " + RB.escapeHtml(RB.state.location) + "</p>";
         html += "<p>" + RB.escapeHtml(RB.t("guide.feeOfficeNote")) + "</p></header>";
         sections.forEach(function (sec) {
-          html += "<h2>" + RB.escapeHtml(sec.label) + "</h2>";
-          html += "<p><strong>" + RB.escapeHtml(RB.t("guide.type")) + "</strong> " + RB.escapeHtml(RB.kindLabel(sec.kind)) + " · <strong>" + RB.escapeHtml(RB.t("guide.for")) + "</strong> " + RB.escapeHtml(RB.purposeLabel(sec.purpose)) + "</p>";
+          html += "<div class='service-summary'>";
+          html += "<h2>" + RB.escapeHtml(sec.label) + " — " + RB.escapeHtml(sec.fee) + "</h2>";
+          var what = (RB.WHAT_FOR && RB.WHAT_FOR[sec.tx]) || "";
+          html += "<p class='summary-line'>" + RB.escapeHtml(what + (sec.purpose ? ", for " + RB.purposeLabel(sec.purpose) : "")) + ".</p>";
+          if (RB.FEE_NOTE && RB.FEE_NOTE[sec.tx]) {
+            html += "<p class='meta-row'>" + RB.escapeHtml(RB.FEE_NOTE[sec.tx]) + "</p>";
+          }
+          html += "<details class='details-toggle'><summary>" + RB.escapeHtml(RB.t("card.showDetails")) + "</summary>";
           html += "<h3>" + RB.escapeHtml(RB.t("guide.steps")) + "</h3><ol>";
           (RB.STEPS[sec.tx] || []).forEach(function (s) { html += "<li>" + RB.escapeHtml(s) + "</li>"; });
           html += "</ol>";
@@ -130,11 +136,12 @@
           } else {
             renderList(RB.t("guide.needs"), sec.items);
           }
-          html += "<p><strong>" + RB.escapeHtml(RB.t("guide.fee")) + "</strong> " + RB.escapeHtml(sec.fee) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.office")) + "</strong> " + RB.escapeHtml(sec.office) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.tip")) + "</strong> " + RB.escapeHtml(RB.tipFor(sec.tx)) + "</p>";
           html += "<p><strong>" + RB.escapeHtml(RB.t("guide.source")) + "</strong> <a href='" + RB.escapeHtml(sec.source) + "'>" + RB.escapeHtml(sec.sourceLabel) + "</a></p>";
+          html += "</details></div>";
         });
+        html += "<p class='as-of'>" + RB.escapeHtml(RB.t("card.asOf")) + "</p>";
         sheet.innerHTML = html;
       }
       paintGuide();

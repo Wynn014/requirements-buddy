@@ -266,10 +266,18 @@ a:hover { color: var(--blue-deep); }
 
 /* ---------- Page body ---------- */
 .wrap {
-  width: 100%;
-  max-width: 46rem;
+  width: min(100% - 32px, 1040px);
+  max-width: 1040px;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 2.75rem;
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    width: 100%;
+    max-width: none;
+    padding: 1.25rem 1rem 2rem;
+  }
 }
 
 h1 {
@@ -728,6 +736,8 @@ input[type="file"] {
 .bubble.bot {
   background: #fff;
   border-color: var(--line);
+  width: 92%;
+  max-width: 100%;
 }
 
 .bubble .meta {
@@ -1053,4 +1063,53 @@ body.lang-picking { overflow: hidden; }
   .guide-sheet h2 { font-size: 18pt; margin-top: 1.1rem; }
   .guide-sheet h3 { font-size: 15pt; }
   .guide-sheet p, .guide-sheet li { font-size: 13.5pt; line-height: 1.55; }
+}
+
+
+/* Compact service cards + tap-to-expand details */
+.service-summary {
+  margin: 0 0 1.1rem;
+  padding-bottom: 0.4rem;
+}
+.summary-line {
+  font-size: var(--fs);
+  line-height: 1.5;
+  margin: 0 0 0.45rem;
+  color: var(--text);
+}
+.details-toggle {
+  margin: 0.4rem 0 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  padding: 0 0.85rem 0.2rem;
+}
+.details-toggle > summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--navy);
+  font-size: var(--fs);
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 0;
+}
+.details-toggle > summary::-webkit-details-marker { display: none; }
+.details-toggle > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--blue);
+}
+.details-toggle[open] > summary::before { content: "▾"; }
+.details-toggle .label { margin-top: 0.5rem; }
+.as-of {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs);
+}
+
+.reply-card {
+  width: 100%;
 }
