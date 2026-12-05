@@ -51,6 +51,7 @@
       <a class="btn btn-primary" href="index.html" data-i18n="guide.askHome">Magtanong sa Home</a>
     </div>
     <article id="guide-sheet" class="guide-sheet" hidden></article>
+    <p id="pdf-fail" class="error" role="alert" aria-live="assertive"></p>
     <div class="btn-row no-print" id="guide-actions" hidden>
       <button type="button" class="btn btn-primary" id="btn-download" data-i18n="guide.download">I-download ang gabay</button>
       <button type="button" class="btn" id="btn-print" data-i18n="guide.print">I-print ang gabay</button>
@@ -140,19 +141,28 @@
       window.addEventListener("rb:langchange", paintGuide);
       document.getElementById("btn-download").addEventListener("click", function () {
         var btn = document.getElementById("btn-download");
+        var note = document.getElementById("pdf-fail");
+        if (note) {
+          note.classList.remove("is-visible");
+          note.textContent = "";
+          note.removeAttribute("hidden");
+        }
         btn.disabled = true;
         RB.downloadGuidePdf().then(function () {
           btn.disabled = false;
-        }).catch(function () {
+        }).catch(function (err) {
           btn.disabled = false;
-          var note = document.getElementById("pdf-fail");
+          try { console.error("Kumpleto PH PDF download failed:", err); } catch (e) {}
           if (!note) {
             note = document.createElement("p");
             note.id = "pdf-fail";
-            note.className = "error is-visible";
-            note.style.display = "block";
-            btn.parentNode.appendChild(note);
+            note.className = "error";
+            note.setAttribute("role", "alert");
+            btn.parentNode.insertBefore(note, btn);
           }
+          note.removeAttribute("hidden");
+          note.classList.add("is-visible");
+          note.style.setProperty("display", "block", "important");
           note.textContent = RB.t("guide.pdfFail");
         });
       });

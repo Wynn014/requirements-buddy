@@ -1280,7 +1280,19 @@
 
 
   function feeForPdf() {
-    return String(feeText()).replace(/₱/g, "PHP ");
+    return pdfSafeText(String(feeText()).replace(/₱/g, "PHP "));
+  }
+
+  function pdfSafeText(text) {
+    var s = String(text == null ? "" : text);
+    s = s.replace(/₱/g, "PHP ");
+    s = s.replace(/\((?:for both|pang-dalawa|para sa duha)\s*[✓✔✅☑*]\)/gi, "(shared)");
+    s = s.replace(/[✓✔✅☑]/g, "*");
+    s = s.replace(/[“”«»]/g, '"');
+    s = s.replace(/[‘’]/g, "'");
+    s = s.replace(/…/g, "...");
+    s = s.replace(/[^\u0009\u000A\u000D\u0020-\u007E\u00A0-\u00FF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/g, "");
+    return s;
   }
 
   function guidePdfFilename() {
@@ -1307,7 +1319,49 @@
     });
   }
 
-  function buildGuidePdfBlob() {
+  function savePdfDoc(doc, filename) {
+    filename = filename || "kumpleto-ph-guide.pdf";
+    var origCreate = document.createElement.bind(document);
+    var held = [];
+    document.createElement = function (tag) {
+      var el = origCreate(tag);
+      if (String(tag).toLowerCase() === "a") {
+        el.style.display = "none";
+        try { document.body.appendChild(el); } catch (e) {}
+        held.push(el);
+      }
+      return el;
+    };
+    try {
+      doc.save(filename);
+    } catch (err) {
+      var url = null;
+      try { url = doc.output("bloburl"); } catch (e2) { throw err; }
+      var opened = null;
+      try { opened = window.open(url, "_blank"); } catch (e3) { opened = null; }
+      if (!opened) throw err;
+    } finally {
+      document.createElement = origCreate;
+      if (!held.length) {
+        var fallbackUrl = doc.output("bloburl");
+        var a = origCreate("a");
+        a.href = fallbackUrl;
+        a.download = filename;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        held.push(a);
+      }
+      setTimeout(function () {
+        held.forEach(function (el) {
+          try { if (el.parentNode) el.parentNode.removeChild(el); } catch (e) {}
+        });
+      }, 8000);
+    }
+  }
+
+  function buildGuidePdfDoc() {
     return ensureJsPdf().then(function (JsPDF) {
       var doc = new JsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
       var pageW = doc.internal.pageSize.getWidth();
@@ -1318,7 +1372,7 @@
       var footerH = 56;
       var y = 0;
       function cleanHead(s) {
-        var raw = String(s || "").trim();
+        var raw = pdfSafeText(String(s || "").trim());
         raw = raw.replace(/^[^\w]+/, "").trim();
         if (raw && raw.charAt(raw.length - 1) !== ":") raw += ":";
         return raw;
@@ -1338,6 +1392,10 @@
         source: cleanHead(rawHeads.source)
       };
 
+      function pdfLines(text, width) {
+        return doc.splitTextToSize(pdfSafeText(text), width);
+      }
+
       function drawHeader() {
         doc.setFillColor.apply(doc, navy);
         doc.rect(0, 0, pageW, 78, "F");
@@ -1352,26 +1410,27 @@
         doc.text("Kumpleto PH", margin + 40, 34);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(11);
-        doc.text(String(t("brand.tagline") || ""), margin + 40, 52);
+        doc.text(pdfSafeText(t("brand.tagline") || ""), margin + 40, 52);
       }
 
       function ensureSpace(h) {
-        if (y + h > pageH - footerH - 10) {
-          doc.addPage();
-          drawHeader();
-          y = 102;
-        }
+        var limit = pageH - footerH - 10;
+        if (y + h <= limit) return;
+        if (y <= 102) return;
+        doc.addPage();
+        drawHeader();
+        y = 102;
       }
 
       function writeParagraph(text, size, leading, color, font) {
         doc.setFont("helvetica", font || "normal");
         doc.setFontSize(size);
         if (color) doc.setTextColor.apply(doc, color);
-        var lines = doc.splitTextToSize(String(text || ""), pageW - margin * 2);
-        var h = lines.length * leading;
-        ensureSpace(h);
+        var lines = pdfLines(text, pageW - margin * 2);
+        var block = lines.length * leading;
+        ensureSpace(block);
         doc.text(lines, margin, y);
-        y += h;
+        y += block;
       }
 
       function drawChecklist(title, items, sabayUsed) {
@@ -1379,7 +1438,7 @@
         doc.setFont("helvetica", "bold");
         doc.setFontSize(14);
         doc.setTextColor.apply(doc, navy);
-        var titleLines = doc.splitTextToSize(String(title || ""), pageW - margin * 2);
+        var titleLines = pdfLines(title, pageW - margin * 2);
         doc.text(titleLines, margin, y);
         y += titleLines.length * 18 + 6;
         (items || []).forEach(function (item, idx) {
@@ -1392,18 +1451,18 @@
               text = shareLabel(share, item) + " " + t("share.tag");
             }
           }
-          var body = (idx + 1) + ".  " + text;
+          var body = (idx + 1) + ".  " + pdfSafeText(text);
           doc.setFont("helvetica", "normal");
           doc.setFontSize(13.5);
-          var wrapped = doc.splitTextToSize(body, pageW - margin * 2 - 28);
-          var h = wrapped.length * 19;
-          ensureSpace(h + 8);
+          var wrapped = pdfLines(body, pageW - margin * 2 - 28);
+          var block = wrapped.length * 19;
+          ensureSpace(block + 8);
           doc.setDrawColor.apply(doc, navy);
           doc.setLineWidth(1);
           doc.rect(margin, y - 11, 12, 12);
           doc.setTextColor(25, 25, 35);
           doc.text(wrapped, margin + 20, y);
-          y += h + 8;
+          y += block + 8;
         });
         y += 6;
       }
@@ -1413,13 +1472,13 @@
       doc.setFont("helvetica", "bold");
       doc.setFontSize(20);
       doc.setTextColor.apply(doc, navy);
-      doc.text(t("pdf.title"), margin, y);
+      doc.text(pdfSafeText(t("pdf.title")), margin, y);
       y += 24;
       var dateStr = new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" });
       doc.setFont("helvetica", "normal");
       doc.setFontSize(12);
       doc.setTextColor(80, 86, 98);
-      doc.text(t("pdf.generated", { date: dateStr }), margin, y);
+      doc.text(pdfSafeText(t("pdf.generated", { date: dateStr })), margin, y);
       y += 20;
       if (state.location) {
         writeParagraph(t("guide.place") + " " + state.location, 13.5, 20, [30, 30, 40], "normal");
@@ -1437,7 +1496,7 @@
         doc.setFont("helvetica", "bold");
         doc.setFontSize(18);
         doc.setTextColor.apply(doc, blue);
-        doc.text(sec.label, margin, y);
+        doc.text(pdfSafeText(sec.label), margin, y);
         y += 22;
         writeParagraph(
           t("guide.type") + " " + kindLabel(sec.kind) + "  ·  " + t("guide.for") + " " + purposeLabel(sec.purpose),
@@ -1472,7 +1531,7 @@
         doc.setFont("helvetica", "bold");
         doc.setFontSize(14);
         doc.setTextColor.apply(doc, navy);
-        doc.text(String(heads.fee), margin, y);
+        doc.text(pdfSafeText(String(heads.fee)), margin, y);
         y += 18;
         writeParagraph(feeForPdf(), 13.5, 20, [25, 25, 35], "normal");
         y += 10;
@@ -1481,16 +1540,16 @@
         doc.setFont("helvetica", "bold");
         doc.setFontSize(14);
         doc.setTextColor.apply(doc, navy);
-        doc.text(String(heads.office), margin, y);
+        doc.text(pdfSafeText(String(heads.office)), margin, y);
         y += 18;
-        writeParagraph(sec.office, 13.5, 20, [25, 25, 35], "normal");
+        writeParagraph(sec.office || "", 13.5, 20, [25, 25, 35], "normal");
         y += 10;
 
         var tip = tipFor();
-        var tipBody = String(heads.tip) + "  " + String(tip || "");
+        var tipBody = pdfSafeText(String(heads.tip) + "  " + String(tip || ""));
         doc.setFont("helvetica", "normal");
         doc.setFontSize(13);
-        var tipLines = doc.splitTextToSize(tipBody, pageW - margin * 2 - 24);
+        var tipLines = pdfLines(tipBody, pageW - margin * 2 - 24);
         var boxH = tipLines.length * 18 + 22;
         ensureSpace(boxH + 10);
         doc.setFillColor(232, 238, 248);
@@ -1503,10 +1562,10 @@
         doc.setFont("helvetica", "bold");
         doc.setFontSize(14);
         doc.setTextColor.apply(doc, navy);
-        doc.text(String(heads.source), margin, y);
+        doc.text(pdfSafeText(String(heads.source)), margin, y);
         y += 18;
         var src = sec.source || "";
-        var srcLabel = sec.sourceLabel || src;
+        var srcLabel = pdfSafeText(sec.sourceLabel || src);
         doc.setFont("helvetica", "normal");
         doc.setFontSize(13);
         doc.setTextColor.apply(doc, blue);
@@ -1515,14 +1574,14 @@
         y += 16;
         if (src && src !== srcLabel) {
           doc.setFontSize(11);
-          doc.textWithLink(src, margin, y, { url: src });
+          doc.textWithLink(pdfSafeText(src), margin, y, { url: src });
           y += 16;
         }
         y += 14;
       });
 
       var pages = doc.internal.getNumberOfPages();
-      var disc = t("pdf.footer");
+      var disc = pdfSafeText(t("pdf.footer"));
       for (var i = 1; i <= pages; i++) {
         doc.setPage(i);
         doc.setDrawColor(0, 56, 168);
@@ -1531,31 +1590,30 @@
         doc.setFont("helvetica", "normal");
         doc.setFontSize(9);
         doc.setTextColor(70, 74, 86);
-        var lines = doc.splitTextToSize(disc, pageW - margin * 2 - 70);
+        var lines = pdfLines(disc, pageW - margin * 2 - 70);
         doc.text(lines, margin, pageH - 40);
         doc.setTextColor.apply(doc, navy);
-        doc.text(t("pdf.page", { n: String(i), total: String(pages) }), pageW - margin, pageH - 28, { align: "right" });
+        doc.text(pdfSafeText(t("pdf.page", { n: String(i), total: String(pages) })), pageW - margin, pageH - 28, { align: "right" });
       }
 
+      return doc;
+    });
+  }
+
+  function buildGuidePdfBlob() {
+    return buildGuidePdfDoc().then(function (doc) {
       return doc.output("blob");
     });
   }
 
   function downloadGuidePdf() {
-    return buildGuidePdfBlob().then(function (blob) {
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = guidePdfFilename();
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-      return blob;
+    return buildGuidePdfDoc().then(function (doc) {
+      savePdfDoc(doc, guidePdfFilename());
+      return doc.output("blob");
     });
   }
 
-    window.RB = {
+  window.RB = {
     LABELS: LABELS,
     SOURCES: SOURCES,
     SOURCE_LABELS: SOURCE_LABELS,
@@ -1592,8 +1650,10 @@
     buildGuideText: buildGuideText,
     downloadText: downloadText,
     downloadGuidePdf: downloadGuidePdf,
+    buildGuidePdfDoc: buildGuidePdfDoc,
     buildGuidePdfBlob: buildGuidePdfBlob,
     guidePdfFilename: guidePdfFilename,
+    pdfSafeText: pdfSafeText,
     applyDemo: applyDemo,
     applyDetectionsFromText: applyDetectionsFromText,
     advancePhase: advancePhase,
