@@ -1,9 +1,26 @@
-/* Requirements Buddy — shared state, rule-based engine, live-AI helper */
+/* Kumpleto PH — shared state, rule-based engine, live-AI helper */
 (function () {
   "use strict";
 
   var STORAGE_KEY = "reqbuddy-state-v1";
   var LIVE_FLAG_KEY = "reqbuddy-live-ok";
+
+  function t(key, vars) {
+    if (window.I18N && typeof I18N.t === "function") return I18N.t(key, vars);
+    return key;
+  }
+
+  function purposeLabel(purpose) {
+    return t("purpose." + (purpose || "iba pa"));
+  }
+
+  function joinAnd(parts) {
+    var and = t("and");
+    if (!parts || !parts.length) return "";
+    if (parts.length === 1) return parts[0];
+    return parts.slice(0, -1).join(", ") + " " + and + " " + parts[parts.length - 1];
+  }
+
 
   var LABELS = {
     passport: "Passport",
@@ -268,23 +285,23 @@
 
   function detectKind(text) {
     var t = String(text || "").toLowerCase();
-    if (/\brenew|\brenewal\b|ulit|may dati|existing|update|papalit/.test(t)) return "renewal";
-    if (/\bnew\b|\bbago\b|unang|first\s*time|first-time|wala pa/.test(t)) return "new";
+    if (/\brenew|\brenewal\b|ulit|may dati|existing|update|papalit|already have|naa na|naa nay daan|usbon/.test(t)) return "renewal";
+    if (/\bnew\b|\bbago\b|bag-o|unang|first\s*time|first-time|wala pa|brand new/.test(t)) return "new";
     return null;
   }
 
   function detectPurpose(text) {
     var t = String(text || "").toLowerCase();
-    if (/trabaho|work|\bjob\b|employment|apply/.test(t)) return "trabaho";
+    if (/trabaho|work|\bjob\b|employment|panginabuhi/.test(t)) return "trabaho";
     if (/travel|byahe|abroad|trip|turismo/.test(t)) return "travel";
-    if (/school|eskuwela|eskwela|aral|estudyante|stud/.test(t)) return "school";
-    if (/iba|other|personal|wala lang/.test(t)) return "iba pa";
+    if (/school|eskuwela|eskwela|eskwelahan|eskuylahan|aral|estudyante|stud/.test(t)) return "school";
+    if (/iba pa|lain pa|laing|other|personal|wala lang/.test(t)) return "iba pa";
     return null;
   }
 
   function wantsSabay(text) {
     var t = String(text || "").toLowerCase();
-    return /sabay|dalawang trans|both|saka ang|at the same/.test(t);
+    return /sabay|dalawang trans|both|saka ang|at the same|dungan|together|two at once/.test(t);
   }
 
   function normalizeCity(text) {
@@ -304,7 +321,7 @@
   }
 
   function kindLabel(kind) {
-    return kind === "renewal" ? "renewal (may dati na)" : "bago (unang apply)";
+    return kind === "renewal" ? t("kind.renewal") : t("kind.new");
   }
 
   function feeText() {
@@ -314,8 +331,8 @@
   function officeText(tx, locationKey, locationLabel) {
     var loc = locationKey && OFFICES[locationKey];
     if (loc && loc[tx]) return loc[tx];
-    var place = locationLabel || "lugar mo";
-    return "Pinakamalapit na opisina ng " + AGENCY[tx] + " sa " + place + " (i-check sa official page)";
+    var place = locationLabel || t("place.yours");
+    return t("office.generic", { agency: AGENCY[tx], place: place });
   }
 
   function shareIdForItem(item) {
@@ -413,70 +430,71 @@
     var sabay = state.sabay && sections.length >= 2;
     var usedShare = {};
     var lines = [];
+    var heads = (window.I18N && I18N.sectionHeaders) ? I18N.sectionHeaders() : {
+      checklist: t("bot.header.checklist"),
+      fee: t("bot.header.fee"),
+      office: t("bot.header.office"),
+      tip: t("bot.header.tip"),
+      source: t("bot.header.source")
+    };
     if (sabay) {
-      lines.push("Sige, sabay-sabay: " + sections.map(function (s) { return s.label; }).join(" at ") + ".");
-      lines.push("Lugar: " + (state.location || "hindi pa naka-specify") + ".");
+      lines.push(t("bot.bundleIntro", { names: joinAnd(sections.map(function (s) { return s.label; })) }));
+      lines.push(t("bot.placeLine", { place: state.location || t("bot.placeUnknown") }));
       lines.push("");
     } else if (sections[0]) {
-      lines.push("Sige, eto ang gabay para sa " + sections[0].label + " — " + kindLabel(sections[0].kind) + ", para sa " + sections[0].purpose + ".");
+      lines.push(t("bot.guideIntro", {
+        label: sections[0].label,
+        kind: kindLabel(sections[0].kind),
+        purpose: purposeLabel(sections[0].purpose)
+      }));
       lines.push("");
     }
     sections.forEach(function (sec) {
       if (sabay) {
-        lines.push(sec.label + " — " + kindLabel(sec.kind) + ", para sa " + sec.purpose);
+        lines.push(t("bot.secLine", {
+          label: sec.label,
+          kind: kindLabel(sec.kind),
+          purpose: purposeLabel(sec.purpose)
+        }));
       }
-      lines.push("✅ Checklist:");
+      lines.push(heads.checklist);
       sec.items.forEach(function (item) {
         var share = sabay ? shareIdForItem(item) : null;
         var text = item;
         if (share) {
           if (usedShare[share]) return;
           usedShare[share] = true;
-          text = shareLabel(share, item) + " (pang-dalawa ✓)";
+          text = shareLabel(share, item) + " " + t("share.tag");
         }
         lines.push("• " + text);
       });
-      lines.push("💸 Fee: " + sec.fee);
-      lines.push("📍 Nearest office: " + sec.office);
-      lines.push("🔗 Source: " + sec.source);
+      lines.push(heads.fee + " " + sec.fee);
+      lines.push(heads.office + " " + sec.office);
+      lines.push(heads.source + " " + sec.source);
       lines.push("");
     });
-    lines.push("💡 Tip: " + tipFor());
+    lines.push(heads.tip + " " + tipFor());
     lines.push("");
-    lines.push("Gusto mo ng one-page gabay? Pindutin ang “Tingnan ang gabay”.");
-    lines.push("May soft copy ka na ba? I-upload mo para may backup ka.");
-    lines.push("Kaya mo ’yan!");
+    lines.push(t("bot.offerGuide"));
+    lines.push(t("bot.offerUpload"));
+    lines.push(t("bot.youCan"));
     return lines.join("\n");
   }
 
   function qualifyQuestion() {
-    var names = state.transactions.map(function (t) { return LABELS[t]; }).join(" at ");
+    var names = joinAnd(state.transactions.map(function (id) { return LABELS[id]; }));
     if (state.sabay && state.transactions.length >= 2) {
-      return (
-        "Sige, sabay-sabay tayong maghanda para sa " + names + ".\n\n" +
-        "Dalawang tanong lang (pwede mong sagutin sa isang mensahe, para sa bawat isa):\n" +
-        "1. Bago pa lang, o renewal?\n" +
-        "2. Para saan — trabaho, travel, school, o iba pa?"
-      );
+      return t("bot.qualifyBundle", { names: names });
     }
-    return (
-      "Sige, " + names + ".\n\n" +
-      "Dalawang tanong lang:\n" +
-      "1. Bago pa lang, o renewal?\n" +
-      "2. Para saan — trabaho, travel, school, o iba pa?"
-    );
+    return t("bot.qualifySingle", { names: names });
   }
 
   function locateQuestion() {
-    return "Salamat. Saang city o barangay ka? Para ma-point kita sa opisina — i-check pa rin natin sa official page.";
+    return t("bot.locate");
   }
 
   function unclearQuestion() {
-    return (
-      "Hindi ko nakuha ’yan. Subukan mong i-type ulit, halimbawa: NBI clearance.\n\n" +
-      "Pwede kitang tulungan sa apat na transaksyon: Passport, NBI Clearance, National ID, o Voter Registration. " +
-      "Pwede ring sabay-sabay, halimbawa: NBI at passport sabay."
-    );
+    return t("bot.unclear");
   }
 
   function applyDetectionsFromText(text) {
@@ -544,7 +562,7 @@
     }
     if (state.sabay && state.transactions.length < 2) {
       state.phase = "idle";
-      return "Sige, sabay-sabay. Anong pangalawang transaksyon? Passport, NBI Clearance, National ID, o Voter Registration?";
+      return t("bot.needSecond");
     }
     if (!intakesComplete()) {
       state.phase = "qualify";
@@ -553,8 +571,8 @@
         var i = state.intakes[tx] || {};
         return i.kind || i.purpose;
       })) {
-        var names = left.map(function (t) { return LABELS[t]; }).join(" at ");
-        return "Salamat. Para sa " + names + ", bago pa lang o renewal? At para saan — trabaho, travel, school, o iba pa?";
+        var names = joinAnd(left.map(function (id) { return LABELS[id]; }));
+        return t("bot.qualifyFollowup", { names: names });
       }
       return qualifyQuestion();
     }
@@ -581,7 +599,7 @@
     if (!trimmed && !(opts.images && opts.images.length)) {
       return {
         ok: false,
-        error: "Walang nakita akong tanong. Subukan mong i-type ulit, halimbawa: paano kumuha ng NBI clearance."
+        error: t("bot.noQuestion")
       };
     }
     if (trimmed) {
@@ -618,15 +636,15 @@
       var rows = p.rows.filter(function (r) { return r.tx === tx || (r.shared && r.id.indexOf("share:") === 0); });
       /* count items belonging to this tx from checklist, shared counted once overall already in p */
     });
-    lines.push("📋 Progress: " + p.done + "/" + p.total + " (" + p.pct + "%)");
+    lines.push(t("bot.progress", { done: p.done, total: p.total, pct: p.pct }));
     p.rows.forEach(function (r) {
       var mark = isBackedUp(r.id) ? "✅" : "⬜";
-      lines.push(mark + " " + r.item + (r.shared ? " (pang-dalawa ✓)" : ""));
+      lines.push(mark + " " + r.item + (r.shared ? " " + t("share.tag") : ""));
     });
     var next = p.rows.find(function (r) { return !isBackedUp(r.id); });
-    if (next) lines.push("\nSusunod na pwedeng i-upload: " + next.item + ".");
-    else if (p.total) lines.push("\n Kompleto na ang backup sa device mo.");
-    else lines.push("Wala pang listahan. Magtanong muna, halimbawa: NBI clearance.");
+    if (next) lines.push("\n" + t("bot.nextUpload", { item: next.item }));
+    else if (p.total) lines.push("\n" + t("bot.backupDone"));
+    else lines.push(t("bot.noList"));
     return lines.join("\n");
   }
 
@@ -681,50 +699,50 @@
   function buildGuideText() {
     var sections = buildReplySections();
     if (!sections.length) {
-      return "Wala pang napiling transaksyon. Bumalik sa Home at magtanong, halimbawa: paano kumuha ng NBI clearance.";
+      return t("guide.noTx");
     }
     var lines = [];
-    lines.push("REQUIREMENTS BUDDY — Isang-pahinang gabay");
-    lines.push("Government info you can actually trust.");
+    lines.push(t("guide.docTitle"));
+    lines.push(t("guide.sheetTagline"));
     lines.push("");
-    if (state.location) lines.push("Lugar: " + state.location);
-    lines.push("Bayad at opisina: laging i-check sa official page.");
+    if (state.location) lines.push(t("guide.place") + " " + state.location);
+    lines.push(t("guide.feeOfficeNote"));
     lines.push("");
     var usedShare = {};
     var sabay = state.sabay && sections.length >= 2;
     sections.forEach(function (sec, idx) {
       if (idx) lines.push("----------------------------------------");
       lines.push(sec.label.toUpperCase());
-      lines.push("Uri: " + kindLabel(sec.kind) + " · Para sa: " + sec.purpose);
+      lines.push(t("guide.type") + " " + kindLabel(sec.kind) + " · " + t("guide.for") + " " + purposeLabel(sec.purpose));
       lines.push("");
-      lines.push("MGA HAKBANG");
+      lines.push(t("guide.stepsHead"));
       (STEPS[sec.tx] || []).forEach(function (s, i) {
         lines.push((i + 1) + ". " + s);
       });
       lines.push("");
-      lines.push("MGA KAILANGAN");
+      lines.push(t("guide.needsHead"));
       sec.items.forEach(function (item) {
         var share = sabay ? shareIdForItem(item) : null;
         var text = item;
         if (share) {
           if (usedShare[share]) return;
           usedShare[share] = true;
-          text = shareLabel(share, item) + " (pang-dalawa ✓)";
+          text = shareLabel(share, item) + " " + t("share.tag");
         }
         lines.push("- " + text);
       });
       lines.push("");
-      lines.push("BAYAD");
+      lines.push(t("guide.feeHead"));
       lines.push(sec.fee);
       lines.push("");
-      lines.push("PINAKAMALAPIT NA OPISINA");
+      lines.push(t("guide.officeHead"));
       lines.push(sec.office);
       lines.push("");
-      lines.push("PAYO");
+      lines.push(t("guide.tipHead"));
       lines.push("- " + tipFor());
       lines.push("- " + TIPS[1]);
       lines.push("");
-      lines.push("SOURCE");
+      lines.push(t("guide.sourceHead"));
       lines.push(sec.sourceLabel + ": " + sec.source);
       lines.push("");
     });
@@ -834,11 +852,12 @@
   }
 
   function friendlyAiFail() {
-    return "Hindi ko nakuha ang live sagot. Gagamitin ko muna ang demo sagot. Subukan mong i-type ulit mamaya, o tuloy lang dito sa page.";
+    return t("bot.aiFail");
   }
 
   function toApiMessages(userText, images) {
-    var sys = window.SYSTEM_PROMPT || "You are Buildathon, a helpful Taglish government-transaction assistant.";
+    var sys = window.SYSTEM_PROMPT || "You are the Kumpleto PH assistant, a helpful Taglish government-transaction assistant.";
+    if (window.I18N && typeof I18N.languagePromptAddOn === "function") sys += I18N.languagePromptAddOn();
     var msgs = [{ role: "system", content: sys }];
     /* compact history */
     var hist = state.messages.slice(-12);
@@ -850,7 +869,7 @@
     });
     var content;
     if (images && images.length) {
-      content = [{ type: "text", text: userText || "Ito ang litrato ng requirement ko." }];
+      content = [{ type: "text", text: userText || t("bot.sentPhoto") }];
       images.forEach(function (img) {
         content.push({ type: "image_url", image_url: { url: img.dataUrl } });
       });
@@ -914,7 +933,7 @@
     if (images && images.length) {
       /* mark later via UI tag; keep images on the user message */
     }
-    pushMessage("user", userText || "(nagpadala ng litrato)", images && images.length ? { hasImages: true } : null);
+    pushMessage("user", userText || t("bot.sentPhoto"), images && images.length ? { hasImages: true } : null);
     saveState(state);
 
     if (!shouldTryLive()) {
@@ -930,7 +949,7 @@
        Rebuild without the last user since we add it with images. */
     state.messages.pop();
     var apiMsgs = toApiMessages(userText, images);
-    pushMessage("user", userText || "(nagpadala ng litrato)", images && images.length ? { hasImages: true } : null);
+    pushMessage("user", userText || t("bot.sentPhoto"), images && images.length ? { hasImages: true } : null);
 
     return callChatApi(apiMsgs).then(function (text) {
       state.liveMode = true;
@@ -975,13 +994,19 @@
     var btn = el("btn-tulong");
     var panel = el("tulong-panel");
     if (!btn || !panel) return;
-    var text = TULONG[page] || TULONG.index;
-    panel.textContent = text;
-    btn.addEventListener("click", function () {
-      var open = !panel.classList.contains("is-open");
-      panel.classList.toggle("is-open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
+    function setHelp() {
+      panel.textContent = t("tulong." + page);
+    }
+    setHelp();
+    if (btn.getAttribute("data-bound") !== "1") {
+      btn.setAttribute("data-bound", "1");
+      btn.addEventListener("click", function () {
+        var open = !panel.classList.contains("is-open");
+        panel.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
+    return setHelp;
   }
 
   function bindVoice(inputEl, btnEl) {
@@ -996,7 +1021,9 @@
     var usingFallback = false;
     function start() {
       rec = new Rec();
-      rec.lang = usingFallback ? "en-PH" : "fil-PH";
+      var preferred = (window.I18N && I18N.speechLang) ? I18N.speechLang() : "fil-PH";
+      var fallback = (window.I18N && I18N.speechFallback) ? I18N.speechFallback() : "fil-PH";
+      rec.lang = usingFallback ? fallback : preferred;
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onresult = function (ev) {
@@ -1017,9 +1044,9 @@
           return;
         }
         if (ev && ev.error === "not-allowed") {
-          showError("Hindi puwedeng gamitin ang mikropono. Payagan ito sa browser, o i-type na lang ang tanong mo.");
+          showError(t("chat.errorMicDenied"));
         } else if (ev && ev.error !== "aborted" && ev.error !== "no-speech") {
-          showError("Hindi ko narinig ang boses mo. Subukan mong i-type ulit, halimbawa: NBI clearance.");
+          showError(t("chat.errorMicHear"));
         }
       };
       rec.onend = function () {
@@ -1064,7 +1091,7 @@
       div.className = "bubble " + (m.role === "user" ? "user" : "bot");
       var who = document.createElement("div");
       who.className = "meta";
-      who.textContent = m.role === "user" ? "Ikaw" : "Requirements Buddy";
+      who.textContent = m.role === "user" ? t("chat.you") : "Kumpleto PH";
       var body = document.createElement("div");
       body.innerHTML = linkify(m.text || "");
       div.appendChild(who);
@@ -1085,13 +1112,17 @@
     var sections = buildReplySections();
     var sabay = state.sabay && sections.length >= 2;
     var usedShare = {};
-    var html = "<h2>Ang sagot mo</h2>";
+    var heads = (window.I18N && I18N.sectionHeaders) ? I18N.sectionHeaders() : null;
+    function headLabel(s) {
+      return String(s || "").replace(/^\S+\s*/, "").replace(/:$/, "");
+    }
+    var html = "<h2>" + escapeHtml(t("chat.replyTitle")) + "</h2>";
     if (state.location) {
-      html += "<p class='meta-row'><strong>Lugar:</strong> " + escapeHtml(state.location) + "</p>";
+      html += "<p class='meta-row'><strong>" + escapeHtml(t("chat.location")) + "</strong> " + escapeHtml(state.location) + "</p>";
     }
     sections.forEach(function (sec) {
-      html += "<h3>" + escapeHtml(sec.label) + " — " + escapeHtml(kindLabel(sec.kind)) + ", para sa " + escapeHtml(sec.purpose) + "</h3>";
-      html += "<p class='label'>Checklist</p><ul class='checklist'>";
+      html += "<h3>" + escapeHtml(sec.label) + " — " + escapeHtml(kindLabel(sec.kind)) + ", " + escapeHtml(t("chat.forPurpose", { purpose: purposeLabel(sec.purpose) })) + "</h3>";
+      html += "<p class='label'>" + escapeHtml(heads ? headLabel(heads.checklist) : t("guide.needs")) + "</p><ul class='checklist'>";
       sec.items.forEach(function (item) {
         var share = sabay ? shareIdForItem(item) : null;
         var text = item;
@@ -1101,15 +1132,15 @@
           text = shareLabel(share, item);
         }
         html += "<li><span class='mark'>•</span><span>" + escapeHtml(text);
-        if (share) html += " <span class='shared-tag'>(pang-dalawa ✓)</span>";
+        if (share) html += " <span class='shared-tag'>" + escapeHtml(t("share.tag")) + "</span>";
         html += "</span></li>";
       });
       html += "</ul>";
-      html += "<p class='meta-row'><strong>Bayad:</strong> " + escapeHtml(sec.fee) + "</p>";
-      html += "<p class='meta-row'><strong>Pinakamalapit na opisina:</strong> " + escapeHtml(sec.office) + "</p>";
-      html += "<p class='meta-row'><strong>Source:</strong> <a href='" + escapeHtml(sec.source) + "' target='_blank' rel='noopener noreferrer'>🔗 " + escapeHtml(sec.sourceLabel) + "</a></p>";
+      html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.fee")) + "</strong> " + escapeHtml(sec.fee) + "</p>";
+      html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.office")) + "</strong> " + escapeHtml(sec.office) + "</p>";
+      html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.source")) + "</strong> <a href='" + escapeHtml(sec.source) + "' target='_blank' rel='noopener noreferrer'>🔗 " + escapeHtml(sec.sourceLabel) + "</a></p>";
     });
-    html += "<p class='meta-row'><strong>Payo:</strong> " + escapeHtml(tipFor()) + "</p>";
+    html += "<p class='meta-row'><strong>" + escapeHtml(t("guide.tip")) + "</strong> " + escapeHtml(tipFor()) + "</p>";
     container.innerHTML = html;
   }
 
@@ -1117,8 +1148,8 @@
     var p = progress();
     if (labelEl) {
       labelEl.textContent = p.total
-        ? ("Naka-backup: " + p.done + " sa " + p.total + " (" + p.pct + "%)")
-        : "Wala pang listahan — magtanong muna sa Home o sa Usap.";
+        ? t("uploads.progress", { done: p.done, total: p.total, pct: p.pct })
+        : t("uploads.progressNone");
     }
     if (trackEl) {
       var fill = trackEl.querySelector(".progress-fill") || trackEl;
@@ -1134,13 +1165,17 @@
   function updateModeBadge(badge) {
     if (!badge) return;
     var live = !!state.liveMode;
-    badge.textContent = live ? "Live AI" : "Offline demo mode";
+    badge.textContent = live ? t("chat.badgeLive") : t("chat.badgeOffline");
     badge.className = "badge " + (live ? "live" : "offline");
     badge.hidden = false;
   }
 
   function initShell(page) {
-    bindTulong(page);
+    if (window.I18N) {
+      I18N.bindLangButton();
+      if (I18N.hasLang()) I18N.apply(document);
+    }
+    var refreshHelp = bindTulong(page);
     var back = el("btn-back");
     if (back) {
       var href = PAGE_BACK[page];
@@ -1154,6 +1189,10 @@
     }
     document.querySelectorAll(".sitenav a[data-page]").forEach(function (a) {
       if (a.getAttribute("data-page") === page) a.setAttribute("aria-current", "page");
+    });
+    window.addEventListener("rb:langchange", function () {
+      if (window.I18N) I18N.apply(document);
+      if (refreshHelp) refreshHelp();
     });
   }
 
@@ -1218,6 +1257,8 @@
     escapeHtml: escapeHtml,
     feeText: feeText,
     officeText: officeText,
-    tipFor: tipFor
+    tipFor: tipFor,
+    t: t,
+    purposeLabel: purposeLabel
   };
 })();
