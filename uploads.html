@@ -3,35 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mga kopya — Requirements Buddy</title>
+  <title data-i18n="uploads.title">Mga kopya — Kumpleto PH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
 </head>
 <body>
-  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
-  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
-  <header class="topbar">
-    <a class="btn btn-nav" id="btn-back" href="chat.html">← Bumalik</a>
-    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
-    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  <a class="skip" href="#main" data-i18n="chrome.skip">Laktawan papunta sa nilalaman</a>
+  <div class="util-bar">
+    <div class="util-inner">
+      <p class="util-label"><span class="util-brand">Kumpleto PH</span> · <span class="util-tag" data-i18n="brand.tagline">Requirements bago pumila</span></p>
+      <button type="button" class="btn-lang" id="btn-lang">Language / Wika / Pinulongan</button>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo-mark" aria-hidden="true">K</span>
+        <span class="brand-name">Kumpleto PH</span>
+      </a>
+      <nav class="sitenav" data-i18n-aria="chrome.navLabel">
+        <a href="index.html" data-page="index" data-i18n="chrome.nav.home">Home</a>
+        <a href="chat.html" data-page="chat" data-i18n="chrome.nav.chat">Usap</a>
+        <a href="guide.html" data-page="guide" data-i18n="chrome.nav.guide">Gabay</a>
+        <a href="uploads.html" data-page="uploads" data-i18n="chrome.nav.uploads">Mga kopya</a>
+        <a href="sabay.html" data-page="sabay" data-i18n="chrome.nav.sabay">Sabay-sabay</a>
+        <a href="about.html" data-page="about" data-i18n="chrome.nav.about">Tungkol</a>
+      </nav>
+    </div>
   </header>
-  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
-  <nav class="sitenav" aria-label="Mga page">
-    <a href="index.html" data-page="index">Home</a>
-    <a href="chat.html" data-page="chat">Usap</a>
-    <a href="guide.html" data-page="guide">Gabay</a>
-    <a href="uploads.html" data-page="uploads">Mga kopya</a>
-    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
-    <a href="about.html" data-page="about">Tungkol</a>
-  </nav>
+  <div class="tools">
+    <div class="tools-inner">
+      <a class="btn" id="btn-back" href="chat.html" data-i18n="chrome.back">← Bumalik</a>
+      <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel" data-i18n="chrome.tulong" data-i18n-aria="chrome.tulongAria">Tulong</button>
+    </div>
+  </div>
+  <div class="tulong-panel" id="tulong-panel" role="region" data-i18n-aria="chrome.tulongAria"></div>
 
   <main id="main" class="wrap">
-    <h1>Mga kopya ng documents</h1>
-    <p class="tagline">I-upload ang litrato ng requirement. Naka-save lang sa device mo — hindi isinusong sa internet.</p>
-    <p class="notice">Naka-save lang sa device mo.</p>
+    <h1 data-i18n="uploads.h1">Mga kopya ng documents</h1>
+    <p class="tagline" data-i18n="uploads.tagline">I-upload ang litrato ng requirement. Naka-save lang sa device mo — hindi isinusong sa internet.</p>
+    <p class="notice" data-i18n="uploads.notice">Naka-save lang sa device mo.</p>
     <div id="error-box" class="error" role="alert"></div>
     <div class="progress-wrap">
       <div class="progress-label" id="progress-label">Naka-backup: 0 sa 0</div>
@@ -39,21 +53,34 @@
     </div>
     <div id="check-list" class="card"></div>
     <form id="upload-form" class="card">
-      <label for="req-select">Aling requirement ito?</label>
+      <label for="req-select" data-i18n="uploads.whichReq">Aling requirement ito?</label>
       <select id="req-select"></select>
-      <label for="file-input" style="margin-top:0.8rem;">Pumili ng litrato</label>
+      <label for="file-input" style="margin-top:0.8rem;" data-i18n="uploads.choosePhoto">Pumili ng litrato</label>
       <input type="file" id="file-input" accept="image/*">
       <div id="preview" class="thumb-grid" hidden></div>
       <div class="btn-row">
-        <button type="submit" class="btn btn-primary" id="btn-save">I-save ang kopya</button>
+        <button type="submit" class="btn btn-primary" id="btn-save" data-i18n="uploads.save">I-save ang kopya</button>
       </div>
     </form>
-    <h2>Mga naka-save</h2>
+    <h2 data-i18n="uploads.savedHeading">Mga naka-save</h2>
     <div id="saved" class="thumb-grid"></div>
   </main>
-  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-disclaimer" data-i18n="footer.disclaimer">This is an unofficial student project. It is not affiliated with any government agency.</p>
+      <p data-i18n="footer.check">Always check fees and offices on the official page.</p>
+      <p class="footer-links-label" data-i18n="footer.official">Official sources</p>
+      <ul class="footer-links">
+        <li><a href="https://www.passport.gov.ph" rel="noopener noreferrer">passport.gov.ph</a></li>
+        <li><a href="https://clearance.nbi.gov.ph" rel="noopener noreferrer">clearance.nbi.gov.ph</a></li>
+        <li><a href="https://philsys.gov.ph" rel="noopener noreferrer">philsys.gov.ph</a></li>
+        <li><a href="https://comelec.gov.ph" rel="noopener noreferrer">comelec.gov.ph</a></li>
+      </ul>
+    </div>
+  </footer>
   <script src="config.js"></script>
   <script src="prompt.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script>
     (function () {
@@ -73,14 +100,14 @@
         if (!rows.length) {
           var o = document.createElement("option");
           o.value = "";
-          o.textContent = "Magtanong muna para may listahan";
+          o.textContent = RB.t("uploads.askFirstOption");
           select.appendChild(o);
           return;
         }
         rows.forEach(function (r) {
           var o = document.createElement("option");
           o.value = r.id;
-          o.textContent = r.item + (r.shared ? " (pang-dalawa ✓)" : "") + (RB.isBackedUp(r.id) ? " — meron na" : "");
+          o.textContent = r.item + (r.shared ? " " + RB.t("share.tag") : "") + (RB.isBackedUp(r.id) ? RB.t("uploads.hasAlready") : "");
           select.appendChild(o);
         });
         var firstMissing = rows.find(function (r) { return !RB.isBackedUp(r.id); });
@@ -92,14 +119,14 @@
         var rows = RB.allRequirementRows();
         var box = document.getElementById("check-list");
         if (!rows.length) {
-          box.innerHTML = "<p>Wala pang listahan. <a href='index.html'>Magtanong sa Home</a>, halimbawa: NBI clearance.</p>";
+          box.innerHTML = "<p>" + RB.t("uploads.noList") + "</p>";
           return;
         }
         var html = "<ul class='checklist'>";
         rows.forEach(function (r) {
           var ok = RB.isBackedUp(r.id);
           html += "<li class='" + (ok ? "" : "missing") + "'><span class='mark'>" + (ok ? "✅" : "⬜") + "</span><span>" + RB.escapeHtml(r.item);
-          if (r.shared) html += " <span class='shared-tag'>(pang-dalawa ✓)</span>";
+          if (r.shared) html += " <span class='shared-tag'>" + RB.escapeHtml(RB.t("share.tag")) + "</span>";
           html += "</span></li>";
         });
         html += "</ul>";
@@ -109,7 +136,7 @@
       function paintSaved() {
         saved.innerHTML = "";
         if (!RB.state.backups.length) {
-          saved.innerHTML = "<p class='muted'>Wala pang naka-save na litrato.</p>";
+          saved.innerHTML = "<p class='muted'>" + RB.escapeHtml(RB.t("uploads.noneSaved")) + "</p>";
           return;
         }
         RB.state.backups.forEach(function (b) {
@@ -117,7 +144,7 @@
           div.className = "thumb";
           div.innerHTML = (b.dataUrl ? "<img alt='' src='" + b.dataUrl + "'>" : "") +
             "<p>" + RB.escapeHtml(b.label || b.fileName) + "</p>" +
-            "<button type='button' class='btn' data-del='" + RB.escapeHtml(b.id) + "'>Tanggalin</button>";
+            "<button type='button' class='btn' data-del='" + RB.escapeHtml(b.id) + "'>" + RB.escapeHtml(RB.t("uploads.remove")) + "</button>";
           saved.appendChild(div);
         });
         saved.querySelectorAll("[data-del]").forEach(function (btn) {
@@ -137,7 +164,7 @@
         preview.innerHTML = "";
         if (!file) return;
         if (!file.type || file.type.indexOf("image") !== 0) {
-          RB.showError("Hindi ito litrato. Pumili ng larawan ng document, halimbawa isang photo ng ID.");
+          RB.showError(RB.t("uploads.errorNotImage"));
           fileInput.value = "";
           return;
         }
@@ -145,9 +172,9 @@
         RB.readFileAsDataUrl(file).then(function (url) {
           pending = { fileName: file.name, dataUrl: url };
           preview.hidden = false;
-          preview.innerHTML = "<div class='thumb'><img alt='Preview' src='" + url + "'><p>" + RB.escapeHtml(file.name) + "</p></div>";
+          preview.innerHTML = "<div class='thumb'><img alt='" + RB.escapeHtml(RB.t("uploads.previewAlt")) + "' src='" + url + "'><p>" + RB.escapeHtml(file.name) + "</p></div>";
         }).catch(function () {
-          RB.showError("Hindi ko nakuha ang litrato. Subukan mong piliin ulit ang file.");
+          RB.showError(RB.t("uploads.errorPhoto"));
         });
       });
 
@@ -155,11 +182,11 @@
         e.preventDefault();
         var reqId = select.value;
         if (!reqId) {
-          RB.showError("Wala pang listahan. Magtanong muna, halimbawa: NBI clearance.");
+          RB.showError(RB.t("uploads.errorNoList"));
           return;
         }
         if (!pending) {
-          RB.showError("Walang litrato. Pumili muna ng larawan, tapos pindutin ulit ang I-save ang kopya.");
+          RB.showError(RB.t("uploads.errorNoPhoto"));
           return;
         }
         var opt = select.options[select.selectedIndex];
@@ -169,6 +196,12 @@
         preview.hidden = true;
         preview.innerHTML = "";
         RB.clearError();
+        fillSelect();
+        paintProgress();
+        paintSaved();
+      });
+
+      window.addEventListener("rb:langchange", function () {
         fillSelect();
         paintProgress();
         paintSaved();

@@ -3,77 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sabay-sabay — Requirements Buddy</title>
+  <title data-i18n="sabay.title">Sabay-sabay — Kumpleto PH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 
 </head>
 <body>
-  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
-  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
-  <header class="topbar">
-    <a class="btn btn-nav" id="btn-back" href="index.html">← Bumalik</a>
-    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
-    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  <a class="skip" href="#main" data-i18n="chrome.skip">Laktawan papunta sa nilalaman</a>
+  <div class="util-bar">
+    <div class="util-inner">
+      <p class="util-label"><span class="util-brand">Kumpleto PH</span> · <span class="util-tag" data-i18n="brand.tagline">Requirements bago pumila</span></p>
+      <button type="button" class="btn-lang" id="btn-lang">Language / Wika / Pinulongan</button>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <span class="logo-mark" aria-hidden="true">K</span>
+        <span class="brand-name">Kumpleto PH</span>
+      </a>
+      <nav class="sitenav" data-i18n-aria="chrome.navLabel">
+        <a href="index.html" data-page="index" data-i18n="chrome.nav.home">Home</a>
+        <a href="chat.html" data-page="chat" data-i18n="chrome.nav.chat">Usap</a>
+        <a href="guide.html" data-page="guide" data-i18n="chrome.nav.guide">Gabay</a>
+        <a href="uploads.html" data-page="uploads" data-i18n="chrome.nav.uploads">Mga kopya</a>
+        <a href="sabay.html" data-page="sabay" data-i18n="chrome.nav.sabay">Sabay-sabay</a>
+        <a href="about.html" data-page="about" data-i18n="chrome.nav.about">Tungkol</a>
+      </nav>
+    </div>
   </header>
-  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
-  <nav class="sitenav" aria-label="Mga page">
-    <a href="index.html" data-page="index">Home</a>
-    <a href="chat.html" data-page="chat">Usap</a>
-    <a href="guide.html" data-page="guide">Gabay</a>
-    <a href="uploads.html" data-page="uploads">Mga kopya</a>
-    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
-    <a href="about.html" data-page="about">Tungkol</a>
-  </nav>
+  <div class="tools">
+    <div class="tools-inner">
+      <a class="btn" id="btn-back" href="index.html" data-i18n="chrome.back">← Bumalik</a>
+      <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel" data-i18n="chrome.tulong" data-i18n-aria="chrome.tulongAria">Tulong</button>
+    </div>
+  </div>
+  <div class="tulong-panel" id="tulong-panel" role="region" data-i18n-aria="chrome.tulongAria"></div>
 
   <main id="main" class="wrap">
-    <h1>Sabay-sabay</h1>
-    <p class="tagline">Pumili ng dalawang transaksyon. Isang listahan, at ang shared items ay may markang (pang-dalawa ✓).</p>
+    <h1 data-i18n="sabay.h1">Sabay-sabay</h1>
+    <p class="tagline" data-i18n="sabay.tagline">Pumili ng dalawang transaksyon. Isang listahan, at ang shared items ay may markang (pang-dalawa ✓).</p>
     <div id="error-box" class="error" role="alert"></div>
     <form id="sabay-form" class="card">
-      <p class="label">Aling dalawa?</p>
+      <p class="label" data-i18n="sabay.whichTwo">Aling dalawa?</p>
       <div class="chips" id="tx-chips"></div>
-      <label for="kind-1" style="margin-top:0.9rem;">Una — bago o renewal?</label>
+      <label for="kind-1" style="margin-top:0.9rem;" data-i18n="sabay.kind1">Una — bago o renewal?</label>
       <select id="kind-1">
-        <option value="new">Bago pa lang (unang apply)</option>
-        <option value="renewal">Renewal (may dati na)</option>
+        <option value="new" data-i18n="sabay.optNew">Bago pa lang (unang apply)</option>
+        <option value="renewal" data-i18n="sabay.optRenewal">Renewal (may dati na)</option>
       </select>
-      <label for="purpose-1" style="margin-top:0.7rem;">Una — para saan?</label>
+      <label for="purpose-1" style="margin-top:0.7rem;" data-i18n="sabay.purpose1">Una — para saan?</label>
       <select id="purpose-1">
-        <option value="trabaho">Trabaho</option>
-        <option value="travel">Travel</option>
-        <option value="school">School</option>
-        <option value="iba pa">Iba pa</option>
+        <option value="trabaho" data-i18n="sabay.optWork">Trabaho</option>
+        <option value="travel" data-i18n="sabay.optTravel">Travel</option>
+        <option value="school" data-i18n="sabay.optSchool">School</option>
+        <option value="iba pa" data-i18n="sabay.optOther">Iba pa</option>
       </select>
-      <label for="kind-2" style="margin-top:0.9rem;">Pangalawa — bago o renewal?</label>
+      <label for="kind-2" style="margin-top:0.9rem;" data-i18n="sabay.kind2">Pangalawa — bago o renewal?</label>
       <select id="kind-2">
-        <option value="new">Bago pa lang (unang apply)</option>
-        <option value="renewal">Renewal (may dati na)</option>
+        <option value="new" data-i18n="sabay.optNew">Bago pa lang (unang apply)</option>
+        <option value="renewal" data-i18n="sabay.optRenewal">Renewal (may dati na)</option>
       </select>
-      <label for="purpose-2" style="margin-top:0.7rem;">Pangalawa — para saan?</label>
+      <label for="purpose-2" style="margin-top:0.7rem;" data-i18n="sabay.purpose2">Pangalawa — para saan?</label>
       <select id="purpose-2">
-        <option value="trabaho">Trabaho</option>
-        <option value="travel">Travel</option>
-        <option value="school">School</option>
-        <option value="iba pa">Iba pa</option>
+        <option value="trabaho" data-i18n="sabay.optWork">Trabaho</option>
+        <option value="travel" data-i18n="sabay.optTravel">Travel</option>
+        <option value="school" data-i18n="sabay.optSchool">School</option>
+        <option value="iba pa" data-i18n="sabay.optOther">Iba pa</option>
       </select>
-      <label for="city" style="margin-top:0.9rem;">Saang city o barangay ka?</label>
-      <input type="text" id="city" placeholder="Halimbawa: Quezon City" value="Quezon City">
+      <label for="city" style="margin-top:0.9rem;" data-i18n="sabay.cityLabel">Saang city o barangay ka?</label>
+      <input type="text" id="city" placeholder="Halimbawa: Quezon City" data-i18n-placeholder="sabay.cityPlaceholder" value="Quezon City">
       <div class="btn-row">
-        <button type="submit" class="btn btn-primary">Ipakita ang listahan</button>
+        <button type="submit" class="btn btn-primary" data-i18n="sabay.showList">Ipakita ang listahan</button>
       </div>
     </form>
     <div id="bundle" class="card reply-card" hidden></div>
     <div class="btn-row" id="bundle-actions" hidden>
-      <a class="btn" href="guide.html">Tingnan ang gabay</a>
-      <a class="btn" href="chat.html">Ipagpatuloy sa Usap</a>
+      <a class="btn" href="guide.html" data-i18n="sabay.viewGuide">Tingnan ang gabay</a>
+      <a class="btn" href="chat.html" data-i18n="sabay.continueChat">Ipagpatuloy sa Usap</a>
     </div>
   </main>
-  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-disclaimer" data-i18n="footer.disclaimer">This is an unofficial student project. It is not affiliated with any government agency.</p>
+      <p data-i18n="footer.check">Always check fees and offices on the official page.</p>
+      <p class="footer-links-label" data-i18n="footer.official">Official sources</p>
+      <ul class="footer-links">
+        <li><a href="https://www.passport.gov.ph" rel="noopener noreferrer">passport.gov.ph</a></li>
+        <li><a href="https://clearance.nbi.gov.ph" rel="noopener noreferrer">clearance.nbi.gov.ph</a></li>
+        <li><a href="https://philsys.gov.ph" rel="noopener noreferrer">philsys.gov.ph</a></li>
+        <li><a href="https://comelec.gov.ph" rel="noopener noreferrer">comelec.gov.ph</a></li>
+      </ul>
+    </div>
+  </footer>
   <script src="config.js"></script>
   <script src="prompt.js"></script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
   <script>
     (function () {
@@ -134,12 +161,12 @@
       document.getElementById("sabay-form").addEventListener("submit", function (e) {
         e.preventDefault();
         if (chosen.length !== 2) {
-          RB.showError("Pumili ng dalawang transaksyon, halimbawa NBI Clearance at National ID, tapos pindutin ulit ang Ipakita ang listahan.");
+          RB.showError(RB.t("sabay.errorTwo"));
           return;
         }
         var city = (document.getElementById("city").value || "").trim();
         if (!city) {
-          RB.showError("Saan ka naka-tirahan? I-type ang city o barangay mo, halimbawa: Quezon City.");
+          RB.showError(RB.t("sabay.errorCity"));
           return;
         }
         RB.clearError();
@@ -150,6 +177,11 @@
         RB.state.phase = "done";
         RB.saveState();
         showBundle();
+      });
+
+      window.addEventListener("rb:langchange", function () {
+        paintChips();
+        if (!document.getElementById("bundle").hidden) showBundle();
       });
 
       if (params.get("demo") && RB.state.phase === "done") showBundle();
