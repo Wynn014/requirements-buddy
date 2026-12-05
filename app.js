@@ -1,0 +1,1223 @@
+/* Requirements Buddy — shared state, rule-based engine, live-AI helper */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "reqbuddy-state-v1";
+  var LIVE_FLAG_KEY = "reqbuddy-live-ok";
+
+  var LABELS = {
+    passport: "Passport",
+    nbi: "NBI Clearance",
+    philsys: "National ID",
+    voter: "Voter Registration"
+  };
+
+  var AGENCY = {
+    passport: "Department of Foreign Affairs",
+    nbi: "NBI",
+    philsys: "Philippine Statistics Authority",
+    voter: "Commission on Elections"
+  };
+
+  var SOURCES = {
+    passport: "https://www.passport.gov.ph",
+    nbi: "https://clearance.nbi.gov.ph",
+    philsys: "https://philsys.gov.ph",
+    voter: "https://comelec.gov.ph"
+  };
+
+  var SOURCE_LABELS = {
+    passport: "Official passport website",
+    nbi: "Official NBI clearance website",
+    philsys: "Official National ID website",
+    voter: "Official voter registration website"
+  };
+
+  var CHECKLISTS = {
+    passport: {
+      new: [
+        "Confirmed appointment sa official passport website (i-check)",
+        "Birth certificate o accepted proof of citizenship (i-check sa official page)",
+        "Valid government-issued ID (i-check ang accepted IDs sa official page)",
+        "Accomplished application form at photo, kung hinihingi (i-check)"
+      ],
+      renewal: [
+        "Confirmed appointment sa official passport website (i-check)",
+        "Current o latest passport (i-check)",
+        "Valid government-issued ID (i-check ang accepted IDs sa official page)",
+        "Supporting documents kung may change of name o status (i-check)"
+      ]
+    },
+    nbi: {
+      new: [
+        "Online registration at reference number mula sa official NBI website (i-check)",
+        "Valid government-issued ID (i-check kung ilan at ano ang accepted)",
+        "Appointment o branch schedule confirmation (i-check)"
+      ],
+      renewal: [
+        "Online registration at reference number mula sa official NBI website (i-check)",
+        "Previous NBI clearance, kung applicable (i-check)",
+        "Valid government-issued ID (i-check ang accepted IDs sa official page)",
+        "Appointment o branch schedule confirmation (i-check)"
+      ]
+    },
+    philsys: {
+      new: [
+        "Online Step-1 registration sa official National ID website (i-check)",
+        "Supporting documents for identity and birth, ayon sa official list (i-check)",
+        "Appointment for Step-2 biometric capture (i-check)"
+      ],
+      renewal: [
+        "Existing National ID details (i-check kung renewal, reprint, o correction)",
+        "Supporting documents listed on the official National ID page (i-check)",
+        "Appointment, kung kailangan (i-check)"
+      ]
+    },
+    voter: {
+      new: [
+        "Proof of identity (accepted IDs — i-check sa official voter page)",
+        "Proof of residence o barangay, kung hinihingi (i-check)",
+        "Filled-out voter registration form (i-check kung saan ide-download o sasagutan)"
+      ],
+      renewal: [
+        "Existing voter record, kung meron (i-check — transfer, reactivation, o correction)",
+        "Proof of identity (accepted IDs — i-check sa official voter page)",
+        "Proof of new residence, kung transfer (i-check)"
+      ]
+    }
+  };
+
+  var STEPS = {
+    passport: [
+      "Mag-book ng appointment sa official passport website.",
+      "Ihanda ang requirements na naka-list sa official page (ayon sa bago o renewal mo).",
+      "Magbayad ayon sa official fee schedule — huwag hulaan ang amount.",
+      "Pumunta sa opisina sa appointment date, dala ang originals at photocopies.",
+      "Hintayin ang release o delivery, ayon sa official process."
+    ],
+    nbi: [
+      "Mag-register online sa official NBI clearance website at kunin ang reference number.",
+      "Pumili ng branch at schedule.",
+      "Magbayad ayon sa official fee schedule — huwag hulaan ang amount.",
+      "Pumunta para sa biometrics at photo.",
+      "I-claim o hintayin ang clearance, ayon sa official process."
+    ],
+    philsys: [
+      "Mag-register sa official National ID website (Step 1).",
+      "Mag-book ng appointment para sa biometric capture.",
+      "Pumunta sa registration center, dala ang required documents.",
+      "Hintayin ang National ID, ayon sa official process."
+    ],
+    voter: [
+      "Basahin ang latest requirements sa official voter registration page (period at IDs).",
+      "Pumunta sa Office of the Election Officer sa lungsod o munisipyo mo.",
+      "Sagutan ang form at magpa-biometrics.",
+      "Ingatan ang acknowledgement at i-follow up ang status ayon sa official process."
+    ]
+  };
+
+  var TIPS = [
+    "I-double check lahat (requirements, bayad, schedule) sa official source link bago maglakad.",
+    "Magdala ng photocopies at originals.",
+    "Maagang pumunta; i-check ang name spelling bago magpa-photo o mag-submit.",
+    "Huwag umasa sa Facebook rumors o fixer — official page lang.",
+    "Kung sabay-sabay, i-prepare muna ang shared IDs para isang beses mo lang hahanapin."
+  ];
+
+  var OFFICES = {
+    "quezon city": {
+      passport: "Department of Foreign Affairs consular office o satellite — Quezon City (i-verify sa official page)",
+      nbi: "NBI Clearance Center — Quezon City (i-verify sa official page)",
+      philsys: "National ID registration center — Quezon City (i-verify sa official page)",
+      voter: "Office of the Election Officer — Quezon City (i-verify sa official page)"
+    },
+    manila: {
+      passport: "Department of Foreign Affairs Aseana o Manila consular office (i-verify sa official page)",
+      nbi: "NBI Clearance Center — Manila (i-verify sa official page)",
+      philsys: "National ID registration center — Manila (i-verify sa official page)",
+      voter: "Office of the Election Officer — Manila (i-verify sa official page)"
+    },
+    cebu: {
+      passport: "Department of Foreign Affairs Cebu (i-verify sa official page)",
+      nbi: "NBI Clearance Center — Cebu (i-verify sa official page)",
+      philsys: "National ID registration center — Cebu (i-verify sa official page)",
+      voter: "Office of the Election Officer — Cebu (i-verify sa official page)"
+    },
+    davao: {
+      passport: "Department of Foreign Affairs Davao (i-verify sa official page)",
+      nbi: "NBI Clearance Center — Davao (i-verify sa official page)",
+      philsys: "National ID registration center — Davao (i-verify sa official page)",
+      voter: "Office of the Election Officer — Davao (i-verify sa official page)"
+    },
+    makati: {
+      passport: "Department of Foreign Affairs / consular office serving Makati (i-verify sa official page)",
+      nbi: "NBI Clearance Center near Makati (i-verify sa official page)",
+      philsys: "National ID registration center — Makati (i-verify sa official page)",
+      voter: "Office of the Election Officer — Makati (i-verify sa official page)"
+    }
+  };
+
+  var CITY_ALIASES = {
+    qc: "quezon city",
+    "q.c": "quezon city",
+    "q.c.": "quezon city",
+    quezon: "quezon city",
+    "quezon city": "quezon city",
+    manila: "manila",
+    "city of manila": "manila",
+    ncr: "manila",
+    cebu: "cebu",
+    "cebu city": "cebu",
+    davao: "davao",
+    "davao city": "davao",
+    makati: "makati",
+    "makati city": "makati"
+  };
+
+  var SHARE_GROUPS = [
+    {
+      id: "valid_id",
+      label: "Valid government-issued ID",
+      keywords: ["valid government-issued id", "proof of identity", "accepted ids"]
+    },
+    {
+      id: "birth_cert",
+      label: "Birth certificate / proof of birth or citizenship",
+      keywords: ["birth certificate", "proof of citizenship", "identity and birth", "supporting documents for identity"]
+    }
+  ];
+
+  var DETECT = [
+    { id: "nbi", re: /\bnbi\b|n\.?\s*b\.?\s*i\.?|clearance/i },
+    { id: "philsys", re: /philsys|phil\s*sys|phil[\s-]?id|national\s*id|pambansang\s*id|national\s*i\.?d\.?/i },
+    { id: "passport", re: /passport|pasaporte|\bdfa\b/i },
+    { id: "voter", re: /\bvoter|\bbotante|\bbumoto|\bboto\b|rehistro|rehistrad|comelec|pagboto|eleksiyon/i }
+  ];
+
+  var FEE = "₱___ (i-check sa official page)";
+
+  var PAGE_BACK = {
+    index: null,
+    chat: "index.html",
+    guide: "chat.html",
+    uploads: "chat.html",
+    sabay: "index.html",
+    about: "index.html"
+  };
+
+  var TULONG = {
+    index: "Dito mo tatanong, sa Taglish, kung ano ang kailangan para sa passport, NBI clearance, National ID, o voter registration.",
+    chat: "Dito kayo mag-uusap: sagutin ang dalawang tanong, sabihin ang siyudad mo, tapos bibigyan ka ng listahan at link sa opisyal na website.",
+    guide: "Ito ang isang-pahinang gabay mo — pwedeng i-download o i-print, at laging naka-link sa opisyal na source.",
+    uploads: "Dito mo ilalagay ang litrato ng documents mo. Naka-save lang sa device mo, hindi isinusong sa internet.",
+    sabay: "Pumili ng dalawang transaksyon para makita ang pinagsamang listahan. Ang shared items ay may markang (pang-dalawa ✓).",
+    about: "Ito ang maikling kuwento ng proyekto: ano ang problema, paano tumutulong ang bot, at bakit pwedeng pagkatiwalaan."
+  };
+
+  function defaultState() {
+    return {
+      messages: [],
+      transactions: [],
+      intakes: {},
+      location: "",
+      locationKey: "",
+      sabay: false,
+      backups: [],
+      phase: "idle",
+      liveMode: false,
+      pendingImages: [],
+      updatedAt: Date.now()
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var base = defaultState();
+      Object.keys(base).forEach(function (k) {
+        if (parsed[k] !== undefined) base[k] = parsed[k];
+      });
+      return base;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState(state) {
+    state.updatedAt = Date.now();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* quota or private mode — keep going in memory */
+    }
+    return state;
+  }
+
+  var state = loadState();
+
+  function detectTransactions(text) {
+    var found = [];
+    var t = String(text || "");
+    DETECT.forEach(function (d) {
+      if (d.re.test(t) && found.indexOf(d.id) === -1) found.push(d.id);
+    });
+    return found;
+  }
+
+  function detectKind(text) {
+    var t = String(text || "").toLowerCase();
+    if (/\brenew|\brenewal\b|ulit|may dati|existing|update|papalit/.test(t)) return "renewal";
+    if (/\bnew\b|\bbago\b|unang|first\s*time|first-time|wala pa/.test(t)) return "new";
+    return null;
+  }
+
+  function detectPurpose(text) {
+    var t = String(text || "").toLowerCase();
+    if (/trabaho|work|\bjob\b|employment|apply/.test(t)) return "trabaho";
+    if (/travel|byahe|abroad|trip|turismo/.test(t)) return "travel";
+    if (/school|eskuwela|eskwela|aral|estudyante|stud/.test(t)) return "school";
+    if (/iba|other|personal|wala lang/.test(t)) return "iba pa";
+    return null;
+  }
+
+  function wantsSabay(text) {
+    var t = String(text || "").toLowerCase();
+    return /sabay|dalawang trans|both|saka ang|at the same/.test(t);
+  }
+
+  function normalizeCity(text) {
+    var t = String(text || "").toLowerCase().replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    if (CITY_ALIASES[t]) return CITY_ALIASES[t];
+    var keys = Object.keys(CITY_ALIASES);
+    for (var i = 0; i < keys.length; i++) {
+      if (t.indexOf(keys[i]) !== -1) return CITY_ALIASES[keys[i]];
+    }
+    return null;
+  }
+
+  function prettyCity(key, fallback) {
+    if (!key) return fallback || "";
+    return key.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+  }
+
+  function kindLabel(kind) {
+    return kind === "renewal" ? "renewal (may dati na)" : "bago (unang apply)";
+  }
+
+  function feeText() {
+    return FEE;
+  }
+
+  function officeText(tx, locationKey, locationLabel) {
+    var loc = locationKey && OFFICES[locationKey];
+    if (loc && loc[tx]) return loc[tx];
+    var place = locationLabel || "lugar mo";
+    return "Pinakamalapit na opisina ng " + AGENCY[tx] + " sa " + place + " (i-check sa official page)";
+  }
+
+  function shareIdForItem(item) {
+    var lower = item.toLowerCase();
+    for (var i = 0; i < SHARE_GROUPS.length; i++) {
+      var g = SHARE_GROUPS[i];
+      for (var j = 0; j < g.keywords.length; j++) {
+        if (lower.indexOf(g.keywords[j]) !== -1) return g.id;
+      }
+    }
+    return null;
+  }
+
+  function checklistItems(tx, kind) {
+    var k = kind === "renewal" ? "renewal" : "new";
+    var list = (CHECKLISTS[tx] && CHECKLISTS[tx][k]) || [];
+    return list.slice();
+  }
+
+  function allRequirementRows() {
+    var rows = [];
+    var seenShare = {};
+    var sabay = state.sabay && state.transactions.length >= 2;
+    state.transactions.forEach(function (tx) {
+      var intake = state.intakes[tx] || {};
+      var items = checklistItems(tx, intake.kind);
+      items.forEach(function (item, idx) {
+        var share = sabay ? shareIdForItem(item) : null;
+        var shared = false;
+        if (share) {
+          if (seenShare[share]) {
+            shared = true;
+            return;
+          }
+          seenShare[share] = true;
+          shared = true;
+        }
+        var id = tx + ":" + idx;
+        if (share) id = "share:" + share;
+        rows.push({
+          id: id,
+          tx: tx,
+          index: idx,
+          item: share ? shareLabel(share, item) : item,
+          shared: shared && sabay
+        });
+      });
+    });
+    return rows;
+  }
+
+  function shareLabel(shareId, fallback) {
+    for (var i = 0; i < SHARE_GROUPS.length; i++) {
+      if (SHARE_GROUPS[i].id === shareId) return SHARE_GROUPS[i].label;
+    }
+    return fallback;
+  }
+
+  function isBackedUp(reqId) {
+    return state.backups.some(function (b) { return b.reqId === reqId; });
+  }
+
+  function progress() {
+    var rows = allRequirementRows();
+    var total = rows.length;
+    var done = rows.filter(function (r) { return isBackedUp(r.id); }).length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    return { total: total, done: done, pct: pct, rows: rows };
+  }
+
+  function tipFor() {
+    if (state.sabay && state.transactions.length >= 2) return TIPS[4];
+    return TIPS[0];
+  }
+
+  function buildReplySections() {
+    return state.transactions.map(function (tx) {
+      var intake = state.intakes[tx] || {};
+      return {
+        tx: tx,
+        label: LABELS[tx],
+        kind: intake.kind || "new",
+        purpose: intake.purpose || "iba pa",
+        items: checklistItems(tx, intake.kind),
+        fee: feeText(),
+        office: officeText(tx, state.locationKey, state.location),
+        source: SOURCES[tx],
+        sourceLabel: SOURCE_LABELS[tx]
+      };
+    });
+  }
+
+  function formatLocalReply() {
+    var sections = buildReplySections();
+    var sabay = state.sabay && sections.length >= 2;
+    var usedShare = {};
+    var lines = [];
+    if (sabay) {
+      lines.push("Sige, sabay-sabay: " + sections.map(function (s) { return s.label; }).join(" at ") + ".");
+      lines.push("Lugar: " + (state.location || "hindi pa naka-specify") + ".");
+      lines.push("");
+    } else if (sections[0]) {
+      lines.push("Sige, eto ang gabay para sa " + sections[0].label + " — " + kindLabel(sections[0].kind) + ", para sa " + sections[0].purpose + ".");
+      lines.push("");
+    }
+    sections.forEach(function (sec) {
+      if (sabay) {
+        lines.push(sec.label + " — " + kindLabel(sec.kind) + ", para sa " + sec.purpose);
+      }
+      lines.push("✅ Checklist:");
+      sec.items.forEach(function (item) {
+        var share = sabay ? shareIdForItem(item) : null;
+        var text = item;
+        if (share) {
+          if (usedShare[share]) return;
+          usedShare[share] = true;
+          text = shareLabel(share, item) + " (pang-dalawa ✓)";
+        }
+        lines.push("• " + text);
+      });
+      lines.push("💸 Fee: " + sec.fee);
+      lines.push("📍 Nearest office: " + sec.office);
+      lines.push("🔗 Source: " + sec.source);
+      lines.push("");
+    });
+    lines.push("💡 Tip: " + tipFor());
+    lines.push("");
+    lines.push("Gusto mo ng one-page gabay? Pindutin ang “Tingnan ang gabay”.");
+    lines.push("May soft copy ka na ba? I-upload mo para may backup ka.");
+    lines.push("Kaya mo ’yan!");
+    return lines.join("\n");
+  }
+
+  function qualifyQuestion() {
+    var names = state.transactions.map(function (t) { return LABELS[t]; }).join(" at ");
+    if (state.sabay && state.transactions.length >= 2) {
+      return (
+        "Sige, sabay-sabay tayong maghanda para sa " + names + ".\n\n" +
+        "Dalawang tanong lang (pwede mong sagutin sa isang mensahe, para sa bawat isa):\n" +
+        "1. Bago pa lang, o renewal?\n" +
+        "2. Para saan — trabaho, travel, school, o iba pa?"
+      );
+    }
+    return (
+      "Sige, " + names + ".\n\n" +
+      "Dalawang tanong lang:\n" +
+      "1. Bago pa lang, o renewal?\n" +
+      "2. Para saan — trabaho, travel, school, o iba pa?"
+    );
+  }
+
+  function locateQuestion() {
+    return "Salamat. Saang city o barangay ka? Para ma-point kita sa opisina — i-check pa rin natin sa official page.";
+  }
+
+  function unclearQuestion() {
+    return (
+      "Hindi ko nakuha ’yan. Subukan mong i-type ulit, halimbawa: NBI clearance.\n\n" +
+      "Pwede kitang tulungan sa apat na transaksyon: Passport, NBI Clearance, National ID, o Voter Registration. " +
+      "Pwede ring sabay-sabay, halimbawa: NBI at passport sabay."
+    );
+  }
+
+  function applyDetectionsFromText(text) {
+    var found = detectTransactions(text);
+    var sabay = wantsSabay(text) || found.length >= 2;
+    if (found.length) {
+      if (sabay || state.phase === "idle") {
+        state.transactions = found.slice(0, 2);
+        state.sabay = state.transactions.length >= 2 || sabay;
+        if (state.sabay && state.transactions.length === 1) {
+          /* wait for second tx; still start qualify later */
+        }
+        state.transactions.forEach(function (tx) {
+          if (!state.intakes[tx]) state.intakes[tx] = { kind: null, purpose: null };
+        });
+      }
+    }
+    var kind = detectKind(text);
+    var purpose = detectPurpose(text);
+    if (kind || purpose) {
+      var targets = state.transactions.slice();
+      if (state.sabay && targets.length >= 2) {
+        /* If the message names a specific tx, apply only to that one */
+        if (found.length === 1 && targets.indexOf(found[0]) !== -1) {
+          targets = found;
+        }
+      }
+      targets.forEach(function (tx) {
+        if (!state.intakes[tx]) state.intakes[tx] = { kind: null, purpose: null };
+        if (kind) state.intakes[tx].kind = kind;
+        if (purpose) state.intakes[tx].purpose = purpose;
+      });
+    }
+    var loc = normalizeCity(text);
+    if (loc) {
+      state.locationKey = loc;
+      state.location = prettyCity(loc, text);
+    } else if (state.phase === "locate" && text && !found.length && !kind && !purpose) {
+      state.locationKey = "";
+      state.location = String(text).trim();
+    }
+  }
+
+  function intakesComplete() {
+    if (!state.transactions.length) return false;
+    return state.transactions.every(function (tx) {
+      var i = state.intakes[tx];
+      return i && i.kind && i.purpose;
+    });
+  }
+
+  function missingIntake() {
+    var missing = [];
+    state.transactions.forEach(function (tx) {
+      var i = state.intakes[tx] || {};
+      if (!i.kind || !i.purpose) missing.push(tx);
+    });
+    return missing;
+  }
+
+  function advancePhase() {
+    if (!state.transactions.length) {
+      state.phase = "idle";
+      return unclearQuestion();
+    }
+    if (state.sabay && state.transactions.length < 2) {
+      state.phase = "idle";
+      return "Sige, sabay-sabay. Anong pangalawang transaksyon? Passport, NBI Clearance, National ID, o Voter Registration?";
+    }
+    if (!intakesComplete()) {
+      state.phase = "qualify";
+      var left = missingIntake();
+      if (left.length && state.transactions.some(function (tx) {
+        var i = state.intakes[tx] || {};
+        return i.kind || i.purpose;
+      })) {
+        var names = left.map(function (t) { return LABELS[t]; }).join(" at ");
+        return "Salamat. Para sa " + names + ", bago pa lang o renewal? At para saan — trabaho, travel, school, o iba pa?";
+      }
+      return qualifyQuestion();
+    }
+    if (!state.location) {
+      state.phase = "locate";
+      return locateQuestion();
+    }
+    state.phase = "done";
+    return formatLocalReply();
+  }
+
+  function pushMessage(role, text, extra) {
+    var msg = { role: role, text: text, at: Date.now() };
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { msg[k] = extra[k]; });
+    }
+    state.messages.push(msg);
+    return msg;
+  }
+
+  function handleUserText(text, opts) {
+    opts = opts || {};
+    var trimmed = String(text || "").trim();
+    if (!trimmed && !(opts.images && opts.images.length)) {
+      return {
+        ok: false,
+        error: "Walang nakita akong tanong. Subukan mong i-type ulit, halimbawa: paano kumuha ng NBI clearance."
+      };
+    }
+    if (trimmed) {
+      applyDetectionsFromText(trimmed);
+    }
+    if (opts.images && opts.images.length) {
+      /* backups tagged later or auto as untagged */
+    }
+    if (/^(progress|status|anong kulang)/i.test(trimmed)) {
+      var p = progress();
+      var reply = progressText(p);
+      pushMessage("user", trimmed);
+      pushMessage("bot", reply);
+      saveState(state);
+      return { ok: true, reply: reply, state: state };
+    }
+    var reply;
+    if (!opts.skipAdvance) {
+      reply = advancePhase();
+    } else {
+      reply = formatLocalReply();
+    }
+    if (trimmed && !opts.silentUser) {
+      pushMessage("user", trimmed, opts.images ? { hasImages: true } : null);
+    }
+    pushMessage("bot", reply, { card: state.phase === "done" });
+    saveState(state);
+    return { ok: true, reply: reply, state: state };
+  }
+
+  function progressText(p) {
+    var lines = [];
+    state.transactions.forEach(function (tx) {
+      var rows = p.rows.filter(function (r) { return r.tx === tx || (r.shared && r.id.indexOf("share:") === 0); });
+      /* count items belonging to this tx from checklist, shared counted once overall already in p */
+    });
+    lines.push("📋 Progress: " + p.done + "/" + p.total + " (" + p.pct + "%)");
+    p.rows.forEach(function (r) {
+      var mark = isBackedUp(r.id) ? "✅" : "⬜";
+      lines.push(mark + " " + r.item + (r.shared ? " (pang-dalawa ✓)" : ""));
+    });
+    var next = p.rows.find(function (r) { return !isBackedUp(r.id); });
+    if (next) lines.push("\nSusunod na pwedeng i-upload: " + next.item + ".");
+    else if (p.total) lines.push("\n Kompleto na ang backup sa device mo.");
+    else lines.push("Wala pang listahan. Magtanong muna, halimbawa: NBI clearance.");
+    return lines.join("\n");
+  }
+
+  function setKindPurpose(kind, purpose, tx) {
+    var targets = tx ? [tx] : state.transactions.slice();
+    targets.forEach(function (id) {
+      if (!state.intakes[id]) state.intakes[id] = { kind: null, purpose: null };
+      if (kind) state.intakes[id].kind = kind;
+      if (purpose) state.intakes[id].purpose = purpose;
+    });
+    saveState(state);
+  }
+
+  function setLocation(label) {
+    var key = normalizeCity(label);
+    state.locationKey = key || "";
+    state.location = key ? prettyCity(key, label) : String(label || "").trim();
+    saveState(state);
+  }
+
+  function startTransactions(ids, sabay) {
+    state.transactions = (ids || []).slice(0, 2);
+    state.sabay = !!sabay || state.transactions.length >= 2;
+    state.intakes = {};
+    state.transactions.forEach(function (tx) {
+      state.intakes[tx] = { kind: null, purpose: null };
+    });
+    state.phase = state.transactions.length ? "qualify" : "idle";
+    state.location = state.location || "";
+    saveState(state);
+  }
+
+  function addBackup(reqId, fileName, dataUrl, label) {
+    var id = "bk-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    state.backups.push({
+      id: id,
+      reqId: reqId,
+      fileName: fileName || "larawan",
+      dataUrl: dataUrl,
+      label: label || reqId,
+      at: Date.now()
+    });
+    saveState(state);
+    return id;
+  }
+
+  function removeBackup(id) {
+    state.backups = state.backups.filter(function (b) { return b.id !== id; });
+    saveState(state);
+  }
+
+  function buildGuideText() {
+    var sections = buildReplySections();
+    if (!sections.length) {
+      return "Wala pang napiling transaksyon. Bumalik sa Home at magtanong, halimbawa: paano kumuha ng NBI clearance.";
+    }
+    var lines = [];
+    lines.push("REQUIREMENTS BUDDY — Isang-pahinang gabay");
+    lines.push("Government info you can actually trust.");
+    lines.push("");
+    if (state.location) lines.push("Lugar: " + state.location);
+    lines.push("Bayad at opisina: laging i-check sa official page.");
+    lines.push("");
+    var usedShare = {};
+    var sabay = state.sabay && sections.length >= 2;
+    sections.forEach(function (sec, idx) {
+      if (idx) lines.push("----------------------------------------");
+      lines.push(sec.label.toUpperCase());
+      lines.push("Uri: " + kindLabel(sec.kind) + " · Para sa: " + sec.purpose);
+      lines.push("");
+      lines.push("MGA HAKBANG");
+      (STEPS[sec.tx] || []).forEach(function (s, i) {
+        lines.push((i + 1) + ". " + s);
+      });
+      lines.push("");
+      lines.push("MGA KAILANGAN");
+      sec.items.forEach(function (item) {
+        var share = sabay ? shareIdForItem(item) : null;
+        var text = item;
+        if (share) {
+          if (usedShare[share]) return;
+          usedShare[share] = true;
+          text = shareLabel(share, item) + " (pang-dalawa ✓)";
+        }
+        lines.push("- " + text);
+      });
+      lines.push("");
+      lines.push("BAYAD");
+      lines.push(sec.fee);
+      lines.push("");
+      lines.push("PINAKAMALAPIT NA OPISINA");
+      lines.push(sec.office);
+      lines.push("");
+      lines.push("PAYO");
+      lines.push("- " + tipFor());
+      lines.push("- " + TIPS[1]);
+      lines.push("");
+      lines.push("SOURCE");
+      lines.push(sec.sourceLabel + ": " + sec.source);
+      lines.push("");
+    });
+    lines.push("Demo for the Grokbot hackathon · Fees and offices: always check the official page.");
+    return lines.join("\n");
+  }
+
+  function downloadText(filename, text) {
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function applyDemo(name) {
+    var s = defaultState();
+    if (name === "nbi") {
+      s.transactions = ["nbi"];
+      s.sabay = false;
+      s.intakes = { nbi: { kind: "new", purpose: "trabaho" } };
+      s.location = "Quezon City";
+      s.locationKey = "quezon city";
+      s.phase = "done";
+      s.messages = [
+        { role: "user", text: "paano kumuha ng NBI clearance", at: 1 },
+        { role: "bot", text: "Sige, NBI Clearance.\n\nDalawang tanong lang:\n1. Bago pa lang, o renewal?\n2. Para saan — trabaho, travel, school, o iba pa?", at: 2 },
+        { role: "user", text: "Bago, para sa trabaho", at: 3 },
+        { role: "bot", text: "Salamat. Saang city o barangay ka? Para ma-point kita sa opisina — i-check pa rin natin sa official page.", at: 4 },
+        { role: "user", text: "Quezon City", at: 5 }
+      ];
+      state = s;
+      var reply = formatLocalReply();
+      pushMessage("bot", reply, { card: true });
+      saveState(state);
+      return state;
+    }
+    if (name === "sabay") {
+      s.transactions = ["nbi", "philsys"];
+      s.sabay = true;
+      s.intakes = {
+        nbi: { kind: "new", purpose: "trabaho" },
+        philsys: { kind: "new", purpose: "trabaho" }
+      };
+      s.location = "Quezon City";
+      s.locationKey = "quezon city";
+      s.phase = "done";
+      state = s;
+      var reply2 = formatLocalReply();
+      s.messages = [
+        { role: "user", text: "NBI at National ID sabay, para sa trabaho", at: 1 },
+        { role: "bot", text: reply2, card: true, at: 2 }
+      ];
+      saveState(state);
+      return state;
+    }
+    if (name === "reset") {
+      state = defaultState();
+      saveState(state);
+      return state;
+    }
+    return state;
+  }
+
+  /* ---------- Live AI ---------- */
+  function cfg() {
+    return window.REQBUDDY_CONFIG || {};
+  }
+
+  function hasDirectKey() {
+    return !!(cfg().API_KEY && String(cfg().API_KEY).trim());
+  }
+
+  function isNetlifyHost() {
+    try {
+      var host = location.hostname || "";
+      return /netlify\.app$/.test(host) || /netlify\.com$/.test(host) || host.indexOf("netlify") !== -1;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function proxyFailedBefore() {
+    try { return sessionStorage.getItem("reqbuddy-proxy-fail") === "1"; } catch (e) { return false; }
+  }
+
+  function markProxyFailed() {
+    try { sessionStorage.setItem("reqbuddy-proxy-fail", "1"); } catch (e) {}
+  }
+
+  function proxyUrl() {
+    var u = (cfg().PROXY_URL || "").trim();
+    if (!u) return "";
+    if (typeof location === "undefined" || location.protocol === "file:") return "";
+    if (proxyFailedBefore()) return "";
+    return u;
+  }
+
+  function shouldTryLive() {
+    if (window.REQBUDDY_FORCE_OFFLINE) return false;
+    if (hasDirectKey()) return true;
+    return !!proxyUrl();
+  }
+
+  function friendlyAiFail() {
+    return "Hindi ko nakuha ang live sagot. Gagamitin ko muna ang demo sagot. Subukan mong i-type ulit mamaya, o tuloy lang dito sa page.";
+  }
+
+  function toApiMessages(userText, images) {
+    var sys = window.SYSTEM_PROMPT || "You are Buildathon, a helpful Taglish government-transaction assistant.";
+    var msgs = [{ role: "system", content: sys }];
+    /* compact history */
+    var hist = state.messages.slice(-12);
+    hist.forEach(function (m) {
+      msgs.push({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.text || ""
+      });
+    });
+    var content;
+    if (images && images.length) {
+      content = [{ type: "text", text: userText || "Ito ang litrato ng requirement ko." }];
+      images.forEach(function (img) {
+        content.push({ type: "image_url", image_url: { url: img.dataUrl } });
+      });
+    } else {
+      content = userText;
+    }
+    msgs.push({ role: "user", content: content });
+    return msgs;
+  }
+
+  function callChatApi(messages) {
+    var c = cfg();
+    var body = {
+      model: c.MODEL || "grok-3-mini",
+      messages: messages,
+      temperature: 0.3,
+      api_base: c.API_BASE || "https://api.x.ai/v1"
+    };
+    var url;
+    var headers = { "Content-Type": "application/json" };
+    var proxy = proxyUrl();
+    if (proxy) {
+      url = proxy;
+    } else if (hasDirectKey()) {
+      url = String(c.API_BASE || "https://api.x.ai/v1").replace(/\/$/, "") + "/chat/completions";
+      headers.Authorization = "Bearer " + String(c.API_KEY).trim();
+      body = { model: body.model, messages: body.messages, temperature: body.temperature };
+    } else {
+      return Promise.reject(new Error("no_config"));
+    }
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var waitMs = (proxy && !isNetlifyHost() && !hasDirectKey()) ? 2500 : 20000;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, waitMs);
+    return fetch(url, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) {
+        if (proxy) markProxyFailed();
+        throw new Error("bad_status");
+      }
+      return res.json();
+    }).then(function (data) {
+      var text = data && data.choices && data.choices[0] && data.choices[0].message
+        ? data.choices[0].message.content
+        : "";
+      if (!text) throw new Error("empty");
+      return text;
+    }).catch(function (err) {
+      clearTimeout(timer);
+      if (proxy) markProxyFailed();
+      throw err;
+    });
+  }
+
+  function sendWithAiOrFallback(userText, images) {
+    applyDetectionsFromText(userText || "");
+    if (images && images.length) {
+      /* mark later via UI tag; keep images on the user message */
+    }
+    pushMessage("user", userText || "(nagpadala ng litrato)", images && images.length ? { hasImages: true } : null);
+    saveState(state);
+
+    if (!shouldTryLive()) {
+      state.liveMode = false;
+      var local = advancePhase();
+      pushMessage("bot", local, { card: state.phase === "done" });
+      saveState(state);
+      return Promise.resolve({ ok: true, reply: local, live: false, fallback: false, state: state });
+    }
+
+    var msgs = toApiMessages(userText, images);
+    /* toApiMessages already included the user message we just pushed — avoid duplicating.
+       Rebuild without the last user since we add it with images. */
+    state.messages.pop();
+    var apiMsgs = toApiMessages(userText, images);
+    pushMessage("user", userText || "(nagpadala ng litrato)", images && images.length ? { hasImages: true } : null);
+
+    return callChatApi(apiMsgs).then(function (text) {
+      state.liveMode = true;
+      /* keep local phase in sync so guide/uploads work */
+      advancePhase();
+      /* Don't push the local reply; use the live one. If now done, mark card. */
+      /* advancePhase doesn't push; good. But it might have changed phase. */
+      /* We popped nothing else. */
+      /* Wait: advancePhase is pure besides state fields — good. */
+      pushMessage("bot", text, { card: state.phase === "done", live: true });
+      saveState(state);
+      try { sessionStorage.setItem(LIVE_FLAG_KEY, "1"); } catch (e) {}
+      return { ok: true, reply: text, live: true, fallback: false, state: state };
+    }).catch(function () {
+      state.liveMode = false;
+      var localReply = advancePhase();
+      var note = friendlyAiFail();
+      pushMessage("bot", note + "\n\n" + localReply, { card: state.phase === "done", fallback: true });
+      saveState(state);
+      return { ok: true, reply: localReply, live: false, fallback: true, notice: note, state: state };
+    });
+  }
+
+  /* ---------- UI helpers ---------- */
+  function el(id) { return document.getElementById(id); }
+
+  function showError(message) {
+    var box = el("error-box");
+    if (!box) return;
+    box.textContent = message;
+    box.classList.add("is-visible");
+  }
+
+  function clearError() {
+    var box = el("error-box");
+    if (!box) return;
+    box.textContent = "";
+    box.classList.remove("is-visible");
+  }
+
+  function bindTulong(page) {
+    var btn = el("btn-tulong");
+    var panel = el("tulong-panel");
+    if (!btn || !panel) return;
+    var text = TULONG[page] || TULONG.index;
+    panel.textContent = text;
+    btn.addEventListener("click", function () {
+      var open = !panel.classList.contains("is-open");
+      panel.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  function bindVoice(inputEl, btnEl) {
+    if (!inputEl || !btnEl) return;
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Rec) {
+      btnEl.hidden = true;
+      return;
+    }
+    btnEl.hidden = false;
+    var rec = null;
+    var usingFallback = false;
+    function start() {
+      rec = new Rec();
+      rec.lang = usingFallback ? "en-PH" : "fil-PH";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = function (ev) {
+        var said = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+        if (said) {
+          inputEl.value = (inputEl.value ? inputEl.value + " " : "") + said;
+          inputEl.dispatchEvent(new Event("input"));
+        }
+        btnEl.classList.remove("is-listening");
+        btnEl.setAttribute("aria-pressed", "false");
+      };
+      rec.onerror = function (ev) {
+        btnEl.classList.remove("is-listening");
+        btnEl.setAttribute("aria-pressed", "false");
+        if (!usingFallback && ev && (ev.error === "language-not-supported" || ev.error === "service-not-allowed")) {
+          usingFallback = true;
+          try { start(); } catch (e) { /* hide if still failing */ }
+          return;
+        }
+        if (ev && ev.error === "not-allowed") {
+          showError("Hindi puwedeng gamitin ang mikropono. Payagan ito sa browser, o i-type na lang ang tanong mo.");
+        } else if (ev && ev.error !== "aborted" && ev.error !== "no-speech") {
+          showError("Hindi ko narinig ang boses mo. Subukan mong i-type ulit, halimbawa: NBI clearance.");
+        }
+      };
+      rec.onend = function () {
+        btnEl.classList.remove("is-listening");
+        btnEl.setAttribute("aria-pressed", "false");
+      };
+      try {
+        rec.start();
+        btnEl.classList.add("is-listening");
+        btnEl.setAttribute("aria-pressed", "true");
+      } catch (e) {
+        btnEl.hidden = true;
+      }
+    }
+    btnEl.addEventListener("click", function () {
+      if (btnEl.classList.contains("is-listening") && rec) {
+        try { rec.stop(); } catch (e) {}
+        return;
+      }
+      start();
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function linkify(text) {
+    var esc = escapeHtml(text);
+    return esc.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  }
+
+  function renderMessages(container) {
+    if (!container) return;
+    container.innerHTML = "";
+    state.messages.forEach(function (m) {
+      var div = document.createElement("div");
+      div.className = "bubble " + (m.role === "user" ? "user" : "bot");
+      var who = document.createElement("div");
+      who.className = "meta";
+      who.textContent = m.role === "user" ? "Ikaw" : "Requirements Buddy";
+      var body = document.createElement("div");
+      body.innerHTML = linkify(m.text || "");
+      div.appendChild(who);
+      div.appendChild(body);
+      container.appendChild(div);
+    });
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function renderReplyCard(container) {
+    if (!container) return;
+    if (state.phase !== "done" || !state.transactions.length) {
+      container.hidden = true;
+      container.innerHTML = "";
+      return;
+    }
+    container.hidden = false;
+    var sections = buildReplySections();
+    var sabay = state.sabay && sections.length >= 2;
+    var usedShare = {};
+    var html = "<h2>Ang sagot mo</h2>";
+    if (state.location) {
+      html += "<p class='meta-row'><strong>Lugar:</strong> " + escapeHtml(state.location) + "</p>";
+    }
+    sections.forEach(function (sec) {
+      html += "<h3>" + escapeHtml(sec.label) + " — " + escapeHtml(kindLabel(sec.kind)) + ", para sa " + escapeHtml(sec.purpose) + "</h3>";
+      html += "<p class='label'>Checklist</p><ul class='checklist'>";
+      sec.items.forEach(function (item) {
+        var share = sabay ? shareIdForItem(item) : null;
+        var text = item;
+        if (share) {
+          if (usedShare[share]) return;
+          usedShare[share] = true;
+          text = shareLabel(share, item);
+        }
+        html += "<li><span class='mark'>•</span><span>" + escapeHtml(text);
+        if (share) html += " <span class='shared-tag'>(pang-dalawa ✓)</span>";
+        html += "</span></li>";
+      });
+      html += "</ul>";
+      html += "<p class='meta-row'><strong>Bayad:</strong> " + escapeHtml(sec.fee) + "</p>";
+      html += "<p class='meta-row'><strong>Pinakamalapit na opisina:</strong> " + escapeHtml(sec.office) + "</p>";
+      html += "<p class='meta-row'><strong>Source:</strong> <a href='" + escapeHtml(sec.source) + "' target='_blank' rel='noopener noreferrer'>🔗 " + escapeHtml(sec.sourceLabel) + "</a></p>";
+    });
+    html += "<p class='meta-row'><strong>Payo:</strong> " + escapeHtml(tipFor()) + "</p>";
+    container.innerHTML = html;
+  }
+
+  function renderProgress(trackEl, labelEl) {
+    var p = progress();
+    if (labelEl) {
+      labelEl.textContent = p.total
+        ? ("Naka-backup: " + p.done + " sa " + p.total + " (" + p.pct + "%)")
+        : "Wala pang listahan — magtanong muna sa Home o sa Usap.";
+    }
+    if (trackEl) {
+      var fill = trackEl.querySelector(".progress-fill") || trackEl;
+      if (fill.classList.contains("progress-fill") || fill !== trackEl) {
+        fill.style.width = p.pct + "%";
+      } else {
+        fill.style.width = p.pct + "%";
+      }
+    }
+    return p;
+  }
+
+  function updateModeBadge(badge) {
+    if (!badge) return;
+    var live = !!state.liveMode;
+    badge.textContent = live ? "Live AI" : "Offline demo mode";
+    badge.className = "badge " + (live ? "live" : "offline");
+    badge.hidden = false;
+  }
+
+  function initShell(page) {
+    bindTulong(page);
+    var back = el("btn-back");
+    if (back) {
+      var href = PAGE_BACK[page];
+      if (!href) {
+        back.setAttribute("aria-disabled", "true");
+        back.setAttribute("tabindex", "-1");
+        back.href = "index.html";
+      } else {
+        back.href = href;
+      }
+    }
+    document.querySelectorAll(".sitenav a[data-page]").forEach(function (a) {
+      if (a.getAttribute("data-page") === page) a.setAttribute("aria-current", "page");
+    });
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = function () { reject(new Error("read")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.RB = {
+    LABELS: LABELS,
+    SOURCES: SOURCES,
+    SOURCE_LABELS: SOURCE_LABELS,
+    STEPS: STEPS,
+    TIPS: TIPS,
+    FEE: FEE,
+    get state() { return state; },
+    set state(v) { state = v; saveState(state); },
+    loadState: function () { state = loadState(); return state; },
+    saveState: function () { return saveState(state); },
+    defaultState: defaultState,
+    detectTransactions: detectTransactions,
+    detectKind: detectKind,
+    detectPurpose: detectPurpose,
+    wantsSabay: wantsSabay,
+    normalizeCity: normalizeCity,
+    prettyCity: prettyCity,
+    kindLabel: kindLabel,
+    checklistItems: checklistItems,
+    allRequirementRows: allRequirementRows,
+    shareIdForItem: shareIdForItem,
+    isBackedUp: isBackedUp,
+    progress: progress,
+    buildReplySections: buildReplySections,
+    formatLocalReply: formatLocalReply,
+    handleUserText: handleUserText,
+    sendWithAiOrFallback: sendWithAiOrFallback,
+    shouldTryLive: shouldTryLive,
+    setKindPurpose: setKindPurpose,
+    setLocation: setLocation,
+    startTransactions: startTransactions,
+    addBackup: addBackup,
+    removeBackup: removeBackup,
+    buildGuideText: buildGuideText,
+    downloadText: downloadText,
+    applyDemo: applyDemo,
+    applyDetectionsFromText: applyDetectionsFromText,
+    advancePhase: advancePhase,
+    intakesComplete: intakesComplete,
+    initShell: initShell,
+    bindVoice: bindVoice,
+    showError: showError,
+    clearError: clearError,
+    renderMessages: renderMessages,
+    renderReplyCard: renderReplyCard,
+    renderProgress: renderProgress,
+    updateModeBadge: updateModeBadge,
+    readFileAsDataUrl: readFileAsDataUrl,
+    escapeHtml: escapeHtml,
+    feeText: feeText,
+    officeText: officeText,
+    tipFor: tipFor
+  };
+})();

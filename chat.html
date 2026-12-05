@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usap — Requirements Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+  <a class="skip" href="#main">Laktawan papunta sa nilalaman</a>
+  <div class="flag-bar" aria-hidden="true"><span class="b"></span><span class="r"></span><span class="y"></span></div>
+  <header class="topbar">
+    <a class="btn btn-nav" id="btn-back" href="index.html">← Bumalik</a>
+    <a class="btn btn-nav" id="btn-home" href="index.html">Home</a>
+    <button type="button" class="btn btn-tulong" id="btn-tulong" aria-expanded="false" aria-controls="tulong-panel">Tulong</button>
+  </header>
+  <div class="tulong-panel" id="tulong-panel" role="region" aria-label="Tulong"></div>
+  <nav class="sitenav" aria-label="Mga page">
+    <a href="index.html" data-page="index">Home</a>
+    <a href="chat.html" data-page="chat">Usap</a>
+    <a href="guide.html" data-page="guide">Gabay</a>
+    <a href="uploads.html" data-page="uploads">Mga kopya</a>
+    <a href="sabay.html" data-page="sabay">Sabay-sabay</a>
+    <a href="about.html" data-page="about">Tungkol</a>
+  </nav>
+
+  <main id="main" class="wrap">
+    <h1>Usap</h1>
+    <p class="tagline">Tanong mo sa Taglish. Tatawag kami ng live sagot kung available; kung hindi, demo sagot ang gagamitin.</p>
+    <div id="mode-badge" class="badge offline">Offline demo mode</div>
+    <div id="error-box" class="error" role="alert"></div>
+    <div id="chat-log" class="chat-log" aria-live="polite"></div>
+    <div id="quick-replies" class="chips" hidden></div>
+    <div id="reply-card" class="card reply-card" hidden></div>
+    <div class="btn-row no-print" id="after-actions" hidden>
+      <a class="btn" href="guide.html">Tingnan ang gabay</a>
+      <a class="btn" href="uploads.html">Maglagay ng kopya</a>
+    </div>
+    <form id="chat-form" class="card">
+      <label for="chat-input">Mensahe mo</label>
+      <div class="ask-box with-attach">
+        <button type="button" class="btn icon-btn attach-btn" id="attach-btn" title="Maglagay ng litrato" aria-label="Maglagay ng litrato ng document">📎</button>
+        <input type="text" id="chat-input" name="text" placeholder="I-type dito ang sagot o tanong mo" autocomplete="off">
+        <button type="button" class="btn icon-btn mic-btn" id="mic-btn" hidden title="Magsalita" aria-label="Magsalita">🎤</button>
+        <button type="submit" class="btn btn-primary" id="btn-send">Ipadala</button>
+      </div>
+      <input type="file" id="chat-file" accept="image/*" hidden>
+      <div id="pending-preview" hidden style="margin-top:0.7rem;"></div>
+    </form>
+  </main>
+  <footer class="site-footer">Demo for the Grokbot hackathon · Fees and offices: always check the official page.</footer>
+  <script src="config.js"></script>
+  <script src="prompt.js"></script>
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      if (params.get("offline") === "1") window.REQBUDDY_FORCE_OFFLINE = true;
+      RB.initShell("chat");
+      var input = document.getElementById("chat-input");
+      var log = document.getElementById("chat-log");
+      var card = document.getElementById("reply-card");
+      var badge = document.getElementById("mode-badge");
+      var quick = document.getElementById("quick-replies");
+      var after = document.getElementById("after-actions");
+      var fileInput = document.getElementById("chat-file");
+      var pendingBox = document.getElementById("pending-preview");
+      var pendingImages = [];
+
+      RB.bindVoice(input, document.getElementById("mic-btn"));
+
+      if (params.get("demo") === "nbi") {
+        RB.applyDemo("nbi");
+      } else if (params.get("demo") === "sabay") {
+        RB.applyDemo("sabay");
+      } else if (params.get("reset") === "1") {
+        RB.applyDemo("reset");
+      }
+
+      function paint() {
+        RB.renderMessages(log);
+        RB.renderReplyCard(card);
+        RB.updateModeBadge(badge);
+        after.hidden = RB.state.phase !== "done";
+        renderQuick();
+        if (log.lastElementChild) log.lastElementChild.scrollIntoView({ block: "end" });
+      }
+
+      function renderQuick() {
+        quick.innerHTML = "";
+        var phase = RB.state.phase;
+        if (phase === "qualify") {
+          quick.hidden = false;
+          var opts = [
+            ["new", "Bago pa lang"],
+            ["renewal", "Renewal — may dati na"],
+            ["trabaho", "Para sa trabaho"],
+            ["travel", "Para sa travel"],
+            ["school", "Para sa school"],
+            ["iba pa", "Iba pa"]
+          ];
+          opts.forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.textContent = o[1];
+            b.addEventListener("click", function () { sendText(o[1]); });
+            quick.appendChild(b);
+          });
+        } else if (phase === "locate") {
+          quick.hidden = false;
+          ["Quezon City", "Manila", "Cebu", "Davao", "Makati"].forEach(function (c) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.textContent = c;
+            b.addEventListener("click", function () { sendText(c); });
+            quick.appendChild(b);
+          });
+        } else if (phase === "idle" && !RB.state.messages.length) {
+          quick.hidden = false;
+          [
+            ["paano kumuha ng NBI clearance", "NBI Clearance"],
+            ["pa-renew passport", "Passport"],
+            ["paano kumuha ng National ID", "National ID"],
+            ["pano magparehistro bumoto", "Voter Registration"]
+          ].forEach(function (o) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip";
+            b.textContent = o[1];
+            b.addEventListener("click", function () { sendText(o[0]); });
+            quick.appendChild(b);
+          });
+        } else {
+          quick.hidden = true;
+        }
+      }
+
+      function sendText(text) {
+        RB.clearError();
+        var imgs = pendingImages.slice();
+        pendingImages = [];
+        renderPending();
+        var btn = document.getElementById("btn-send");
+        btn.disabled = true;
+        RB.sendWithAiOrFallback(text, imgs).then(function (res) {
+          btn.disabled = false;
+          if (res.fallback) RB.showError(res.notice);
+          if (imgs.length) {
+            var rows = RB.allRequirementRows();
+            var firstMissing = rows.find(function (r) { return !RB.isBackedUp(r.id); }) || rows[0];
+            if (firstMissing) {
+              imgs.forEach(function (img) {
+                RB.addBackup(firstMissing.id, img.fileName, img.dataUrl, firstMissing.item);
+              });
+            }
+          }
+          paint();
+        }).catch(function () {
+          btn.disabled = false;
+          RB.showError("Hindi ko nakuha ’yan. Subukan mong i-type ulit, halimbawa: NBI clearance.");
+          paint();
+        });
+      }
+
+      function renderPending() {
+        if (!pendingImages.length) {
+          pendingBox.hidden = true;
+          pendingBox.innerHTML = "";
+          return;
+        }
+        pendingBox.hidden = false;
+        pendingBox.innerHTML = pendingImages.map(function (img) {
+          return "<p>Naka-handa ang litrato: " + RB.escapeHtml(img.fileName) + " — naka-save lang sa device mo kapag ipinadala.</p>";
+        }).join("");
+      }
+
+      document.getElementById("attach-btn").addEventListener("click", function () {
+        fileInput.click();
+      });
+      fileInput.addEventListener("change", function () {
+        var file = fileInput.files && fileInput.files[0];
+        fileInput.value = "";
+        if (!file) return;
+        if (!/^image\//.test(file.type)) {
+          RB.showError("Hindi ito litrato. Pumili ng larawan ng document, halimbawa isang photo ng ID.");
+          return;
+        }
+        RB.readFileAsDataUrl(file).then(function (url) {
+          pendingImages.push({ fileName: file.name, dataUrl: url });
+          renderPending();
+        }).catch(function () {
+          RB.showError("Hindi ko nakuha ang litrato. Subukan mong piliin ulit ang file.");
+        });
+      });
+
+      document.getElementById("chat-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = (input.value || "").trim();
+        if (!text && !pendingImages.length) {
+          RB.showError("Walang nakita akong mensahe. Subukan mong i-type ulit, halimbawa: NBI clearance.");
+          return;
+        }
+        input.value = "";
+        sendText(text);
+      });
+
+      paint();
+
+      var q = (params.get("q") || "").trim();
+      if (q && params.get("demo") !== "nbi" && params.get("demo") !== "sabay") {
+        /* start a fresh thread for a new home question */
+        if (RB.state.phase === "done" || RB.state.messages.length > 8) {
+          RB.applyDemo("reset");
+        }
+        sendText(q);
+      } else if (!RB.state.messages.length && RB.state.phase === "idle") {
+        var hi = document.createElement("div");
+        hi.className = "bubble bot";
+        hi.innerHTML = "<div class='meta'>Requirements Buddy</div><div>Kumusta! Tanong lang, halimbawa: paano kumuha ng NBI clearance. Pwede ring sabay-sabay, halimbawa: NBI at passport sabay.</div>";
+        log.appendChild(hi);
+        renderQuick();
+      }
+    })();
+  </script>
+</body>
+</html>
