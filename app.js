@@ -1207,7 +1207,9 @@
       html += "</details></div>";
     });
     html += "<p class='as-of'>" + escapeHtml(t("card.asOf")) + "</p>";
+    html += "<div class='btn-row no-print'><button type='button' class='btn btn-share' data-share='1'>" + escapeHtml(t("share.openPhone")) + "</button></div>";
     container.innerHTML = html;
+    bindShareButtons();
   }
 
   function renderProgress(trackEl, labelEl) {
@@ -1236,6 +1238,239 @@
     badge.hidden = false;
   }
 
+
+  function purposeParam(p) {
+    if (p === "trabaho") return "work";
+    if (p === "iba pa") return "other";
+    return p || "work";
+  }
+
+  function parsePurposeParam(p) {
+    var s = String(p || "").toLowerCase().trim();
+    if (s === "work" || s === "trabaho" || s === "job" || s === "employment") return "trabaho";
+    if (s === "travel" || s === "byahe") return "travel";
+    if (s === "school" || s === "eskwela") return "school";
+    if (s === "other" || s === "iba pa" || s === "iba") return "iba pa";
+    return s || "trabaho";
+  }
+
+  function shareUrl() {
+    var txs = (state.transactions || []).slice(0, 4);
+    var base = "https://wynn014.github.io/requirements-buddy/guide.html";
+    var url = new URL(base);
+    var lang = "tgl";
+    try {
+      if (window.I18N && I18N.getLang && I18N.getLang()) lang = I18N.getLang();
+      else if (localStorage.getItem("rb_lang")) lang = localStorage.getItem("rb_lang");
+    } catch (e) {}
+    url.searchParams.set("lang", lang);
+    if (!txs.length) return url.toString();
+    url.searchParams.set("services", txs.join(","));
+    var kinds = txs.map(function (id) {
+      var i = state.intakes[id] || {};
+      return i.kind === "renewal" ? "renewal" : "new";
+    });
+    var purposes = txs.map(function (id) {
+      var i = state.intakes[id] || {};
+      return purposeParam(i.purpose || "trabaho");
+    });
+    url.searchParams.set("type", kinds.every(function (k) { return k === kinds[0]; }) ? kinds[0] : kinds.join(","));
+    url.searchParams.set("purpose", purposes.every(function (p) { return p === purposes[0]; }) ? purposes[0] : purposes.join(","));
+    if (state.location) url.searchParams.set("place", state.location);
+    return url.toString().replace(/%2C/gi, ",");
+  }
+
+  function applyShareParams(params) {
+    try {
+      params = params || new URLSearchParams(location.search);
+    } catch (e) {
+      return null;
+    }
+    var raw = (params.get("services") || params.get("service") || "").trim();
+    if (!raw) return null;
+    var allowed = { nbi: 1, passport: 1, philsys: 1, voter: 1 };
+    var txs = raw.split(",").map(function (s) { return s.trim().toLowerCase(); }).filter(function (id) { return allowed[id]; });
+    if (!txs.length) return null;
+    var types = String(params.get("type") || params.get("kind") || "new").split(",").map(function (s) { return s.trim().toLowerCase(); });
+    var purposes = String(params.get("purpose") || "work").split(",").map(function (s) { return parsePurposeParam(s); });
+    var s = defaultState();
+    s.transactions = txs.slice(0, 4);
+    s.sabay = s.transactions.length >= 2;
+    s.intakes = {};
+    s.transactions.forEach(function (id, i) {
+      var kind = types[i] || types[0] || "new";
+      s.intakes[id] = {
+        kind: kind === "renewal" ? "renewal" : "new",
+        purpose: purposes[i] || purposes[0] || "trabaho"
+      };
+    });
+    var place = (params.get("place") || params.get("city") || "").trim();
+    if (place) {
+      s.location = place;
+      s.locationKey = normalizeCity(place) || "";
+    }
+    s.phase = "done";
+    state = s;
+    saveState(state);
+    return state;
+  }
+
+  function ensureQrCode() {
+    if (window.QRCode) return Promise.resolve(window.QRCode);
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+      s.async = true;
+      s.onload = function () {
+        if (window.QRCode) resolve(window.QRCode);
+        else reject(new Error("QRCode missing after load"));
+      };
+      s.onerror = function () { reject(new Error("QRCode failed to load")); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function qrDataUrl(text, size) {
+    size = size || 200;
+    return ensureQrCode().then(function (QR) {
+      return new Promise(function (resolve, reject) {
+        var box = document.createElement("div");
+        box.style.cssText = "position:absolute;left:-9999px;top:0;width:" + size + "px;height:" + size + "px;";
+        document.body.appendChild(box);
+        try {
+          box.innerHTML = "";
+          new QR(box, {
+            text: String(text || ""),
+            width: size,
+            height: size,
+            colorDark: "#001A4D",
+            colorLight: "#ffffff",
+            correctLevel: QR.CorrectLevel ? QR.CorrectLevel.M : 0
+          });
+        } catch (e) {
+          if (box.parentNode) box.parentNode.removeChild(box);
+          reject(e);
+          return;
+        }
+        var tries = 0;
+        function grab() {
+          var canvas = box.querySelector("canvas");
+          var img = box.querySelector("img");
+          if (canvas && canvas.toDataURL) {
+            var data = canvas.toDataURL("image/png");
+            if (box.parentNode) box.parentNode.removeChild(box);
+            resolve(data);
+            return;
+          }
+          if (img && img.src) {
+            var data2 = img.src;
+            if (box.parentNode) box.parentNode.removeChild(box);
+            resolve(data2);
+            return;
+          }
+          if (++tries > 20) {
+            if (box.parentNode) box.parentNode.removeChild(box);
+            reject(new Error("QR image not ready"));
+            return;
+          }
+          setTimeout(grab, 40);
+        }
+        setTimeout(grab, 40);
+      });
+    });
+  }
+
+  function ensureShareModal() {
+    if (el("share-modal")) return;
+    var modal = document.createElement("div");
+    modal.id = "share-modal";
+    modal.className = "share-modal";
+    modal.hidden = true;
+    modal.innerHTML = "<div class='share-backdrop' data-share-close='1'></div>" +
+      "<div class='share-dialog' role='dialog' aria-modal='true' aria-labelledby='share-title'>" +
+      "<h2 id='share-title'></h2>" +
+      "<p id='share-hint' class='share-hint'></p>" +
+      "<div id='share-qr' class='share-qr' aria-hidden='false'></div>" +
+      "<p id='share-url' class='share-url'></p>" +
+      "<div class='btn-row'>" +
+      "<button type='button' class='btn btn-primary' id='share-copy'></button>" +
+      "<button type='button' class='btn' id='share-close' data-share-close='1'></button>" +
+      "</div></div>";
+    document.body.appendChild(modal);
+    modal.addEventListener("click", function (e) {
+      if (e.target && e.target.getAttribute("data-share-close")) closeShareModal();
+    });
+    el("share-copy").addEventListener("click", function () {
+      var url = el("share-url").textContent || "";
+      function ok() {
+        el("share-copy").textContent = t("share.copied");
+        setTimeout(function () { el("share-copy").textContent = t("share.copy"); }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(ok).catch(function () {
+          try {
+            var inp = document.createElement("input");
+            inp.value = url;
+            document.body.appendChild(inp);
+            inp.select();
+            document.execCommand("copy");
+            inp.remove();
+            ok();
+          } catch (err) {}
+        });
+      } else {
+        ok();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && el("share-modal") && !el("share-modal").hidden) closeShareModal();
+    });
+  }
+
+  function closeShareModal() {
+    var modal = el("share-modal");
+    if (modal) modal.hidden = true;
+  }
+
+  function openShareModal() {
+    ensureShareModal();
+    var modal = el("share-modal");
+    var url = shareUrl();
+    el("share-title").textContent = t("share.title");
+    el("share-hint").textContent = t("share.hint");
+    el("share-url").textContent = url;
+    el("share-copy").textContent = t("share.copy");
+    el("share-close").textContent = t("share.close");
+    var box = el("share-qr");
+    box.innerHTML = "";
+    modal.hidden = false;
+    ensureQrCode().then(function (QR) {
+      box.innerHTML = "";
+      new QR(box, {
+        text: url,
+        width: 200,
+        height: 200,
+        colorDark: "#001A4D",
+        colorLight: "#ffffff",
+        correctLevel: QR.CorrectLevel ? QR.CorrectLevel.M : 0
+      });
+    }).catch(function () {
+      box.textContent = url;
+    });
+  }
+
+  function bindShareButtons() {
+    ensureShareModal();
+    document.querySelectorAll("[data-share], .btn-share").forEach(function (btn) {
+      if (btn.getAttribute("data-share-bound")) return;
+      btn.setAttribute("data-share-bound", "1");
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        openShareModal();
+      });
+    });
+  }
+
   function initShell(page) {
     if (window.I18N) {
       I18N.bindLangButton();
@@ -1259,7 +1494,15 @@
     window.addEventListener("rb:langchange", function () {
       if (window.I18N) I18N.apply(document);
       if (refreshHelp) refreshHelp();
+      var title = el("share-title");
+      if (title && el("share-modal") && !el("share-modal").hidden) {
+        title.textContent = t("share.title");
+        if (el("share-hint")) el("share-hint").textContent = t("share.hint");
+        if (el("share-copy")) el("share-copy").textContent = t("share.copy");
+        if (el("share-close")) el("share-close").textContent = t("share.close");
+      }
     });
+    bindShareButtons();
   }
 
   function readFileAsDataUrl(file) {
@@ -1356,7 +1599,12 @@
   }
 
   function buildGuidePdfDoc() {
-    return ensureJsPdf().then(function (JsPDF) {
+    return Promise.all([
+      ensureJsPdf(),
+      qrDataUrl(shareUrl(), 240).catch(function () { return null; })
+    ]).then(function (pair) {
+      var JsPDF = pair[0];
+      var qrPng = pair[1];
       var doc = new JsPDF({ unit: "pt", format: "a4", orientation: "portrait" });
       var pageW = doc.internal.pageSize.getWidth();
       var pageH = doc.internal.pageSize.getHeight();
@@ -1462,6 +1710,14 @@
       }
 
       drawHeader();
+      if (qrPng) {
+        try {
+          var qsize = 62;
+          doc.setFillColor(255, 255, 255);
+          doc.roundedRect(pageW - margin - qsize - 10, 6, qsize + 12, qsize + 16, 3, 3, "F");
+          doc.addImage(qrPng, "PNG", pageW - margin - qsize - 4, 10, qsize, qsize);
+        } catch (qrErr) {}
+      }
       y = 102;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(20);
@@ -1619,6 +1875,10 @@
     WHAT_FOR: WHAT_FOR,
     MAIN_OFFICES: MAIN_OFFICES,
     summaryLine: summaryLine,
+    shareUrl: shareUrl,
+    applyShareParams: applyShareParams,
+    openShareModal: openShareModal,
+    bindShareButtons: bindShareButtons,
     get state() { return state; },
     set state(v) { state = v; saveState(state); },
     loadState: function () { state = loadState(); return state; },

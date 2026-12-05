@@ -1113,3 +1113,64 @@ body.lang-picking { overflow: hidden; }
 .reply-card {
   width: 100%;
 }
+
+
+/* Share / Open on phone QR */
+.share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.share-modal[hidden] { display: none !important; }
+.share-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 26, 77, 0.55);
+}
+.share-dialog {
+  position: relative;
+  background: #fff;
+  color: var(--text);
+  border-radius: var(--radius);
+  border: 2px solid var(--navy);
+  box-shadow: var(--shadow-hover);
+  padding: 1.25rem 1.25rem 1.4rem;
+  width: min(100%, 28rem);
+  z-index: 1;
+}
+.share-dialog h2 {
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+}
+.share-hint { margin: 0 0 0.8rem; }
+.share-qr {
+  width: 232px;
+  height: 232px;
+  margin: 0 auto 0.9rem;
+  padding: 16px;
+  background: #fff;
+  border: 2px solid var(--navy);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.share-qr img,
+.share-qr canvas {
+  width: 200px;
+  height: 200px;
+  display: block;
+}
+.share-url {
+  font-size: 0.95rem;
+  word-break: break-all;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.7rem 0.8rem;
+  margin: 0 0 1rem;
+}

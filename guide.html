@@ -55,6 +55,7 @@
     <div class="btn-row no-print" id="guide-actions" hidden>
       <button type="button" class="btn btn-primary" id="btn-download" data-i18n="guide.download">I-download ang gabay</button>
       <button type="button" class="btn" id="btn-print" data-i18n="guide.print">I-print ang gabay</button>
+      <button type="button" class="btn btn-share" data-share="1" data-i18n="share.openPhone">Open on phone / Buksan sa phone / Ablihi sa phone</button>
     </div>
   </main>
   <footer class="site-footer">
@@ -73,13 +74,16 @@
   <script src="config.js"></script>
   <script src="prompt.js"></script>
   <script src="i18n.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="app.js"></script>
   <script>
     (function () {
       var params = new URLSearchParams(location.search);
-      if (params.get("demo") === "nbi") RB.applyDemo("nbi");
-      if (params.get("demo") === "sabay") RB.applyDemo("sabay");
+      if (!RB.applyShareParams(params)) {
+        if (params.get("demo") === "nbi") RB.applyDemo("nbi");
+        if (params.get("demo") === "sabay") RB.applyDemo("sabay");
+      }
       RB.initShell("guide");
       var sheet = document.getElementById("guide-sheet");
       var empty = document.getElementById("empty");
